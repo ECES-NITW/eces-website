@@ -369,3 +369,15 @@
     transition: none;
   }
 }
+
+.pillBar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+  border-block: 1px solid var(--line);
+  background: rgba(3, 8, 18, .82);
+  backdrop-filter: blur(10px);
+}
