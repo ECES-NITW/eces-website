@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Mail } from "lucide-react";
 import { SocialIcon } from "@/components/social-icon";
 import { teamGroups, type TeamMember } from "@/lib/team";
+import { PillTabs } from "@/components/pill-tabs";
 import styles from "./team.module.css";
 
 export const metadata: Metadata = {
@@ -77,11 +78,7 @@ export default function TeamPage() {
         <p>The students behind the ECE Society at NIT Warangal.</p>
       </header>
 
-      <nav className={styles.jumpNav} aria-label="Jump to a team role">
-        {teamGroups.map(({ id, title }) => (
-          <a key={id} href={`#${id}`}>{title}</a>
-        ))}
-      </nav>
+      <div className={styles.pillBar}><PillTabs ariaLabel="Jump to a team role" items={teamGroups.map(({ id, title }) => ({ label: title, href: "#" + id }))} /></div>
 
       {teamGroups.map(({ id, title, year, members }) => {
         const featured = id === "general-secretary";

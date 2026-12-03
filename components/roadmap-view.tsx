@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { PillTabs } from "@/components/pill-tabs";
 import { roadmapTracks } from "@/lib/roadmaps";
+
+const trackItems = roadmapTracks.map(item => ({ label: item.label }));
 
 export function RoadmapView() {
   const [trackId, setTrackId] = useState(roadmapTracks[0].id);
@@ -20,12 +23,12 @@ export function RoadmapView() {
       </div>
     </div>
 
-    <div className="roadmap-tabs" role="tablist" aria-label="Roadmap tracks">
-      {roadmapTracks.map(item => (
-        <button key={item.id} type="button" role="tab" aria-selected={trackId === item.id}
-          className={trackId === item.id ? "roadmap-tab active" : "roadmap-tab"}
-          onClick={() => setTrackId(item.id)}>{item.label}</button>
-      ))}
+    <div className="mb-10 flex justify-center">
+      <PillTabs
+        ariaLabel="Roadmap tracks"
+        items={trackItems}
+        onItemClick={(_item, index) => setTrackId(roadmapTracks[index].id)}
+      />
     </div>
 
     <section className="roadmap-track" aria-label={`${track.label} roadmap`}>
