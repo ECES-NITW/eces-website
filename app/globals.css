@@ -122,3 +122,18 @@ h1,h2,h3 { font-family: "Barlow Condensed", sans-serif; }
   .nav-toggle { display: grid; place-items: center; }
 }
 @media (max-width: 900px) { .main-nav { top: 69px; } }
+
+.footer-wordmark { width: min(1380px, calc(100% - 68px)); margin: 0 auto; padding: 8px 0 28px; overflow: hidden; user-select: none; }
+.footer-wordmark-name { display: block; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: clamp(56px, 15.5vw, 260px); line-height: .85; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; text-align: center; background: linear-gradient(180deg, rgba(144,226,255,.3) 0%, rgba(144,226,255,0) 88%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.footer-wordmark-line { margin: 12px 0 0; text-align: center; font-size: 12px; letter-spacing: .08em; color: #8fb3cc; }
+.footer-wordmark-line span { color: #4ba4ff; }
+@media (max-width: 640px) { .footer-wordmark { width: calc(100% - 34px); } }
+
+.footer-wordmark { border-top: 1px solid var(--line); padding-top: 28px; user-select: auto; }
+.footer-wordmark-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; }
+.footer-wordmark-row .footer-wordmark-line { margin: 0; }
+
+.footer-wordmark-row { gap: 10px 26px; }
+.footer-wordmark-row .footer-links { display: flex; align-items: center; gap: 18px; }
+.footer-wordmark-row .footer-links a { display: inline-flex; align-items: center; gap: 9px; color: #c7eafb; font-size: 12px; text-transform: uppercase; }
+.footer-wordmark-row .footer-links a:hover { color: var(--cyan); }
