@@ -230,7 +230,7 @@ addEventListener('wheel', e => {
 }, { passive: false });
 
 /* ---------- data ---------- */
-const GALLERY_BASE = 'https://raw.githubusercontent.com/adp-sudo/gallery-trial/main/';
+const GALLERY_BASE = new URL('./', location.href).href;
 
 const jget = n => fetch(GALLERY_BASE + n + '?' + Date.now())
   .then(r => r.ok ? r.json() : [])
