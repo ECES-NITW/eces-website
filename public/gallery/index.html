@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gallery</title>
+<style>
+:root{--bg:#fff;--bg0:rgba(255,255,255,0);--fg:#111;--mute:#777;--chip:rgba(0,0,0,.07);--ease:cubic-bezier(.2,.8,.2,1);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--bg0:rgba(0,0,0,0);--fg:#f2f2f2;--mute:#999;--chip:rgba(255,255,255,.12);color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,"Helvetica Neue",Arial,sans-serif}
+body{padding-bottom:90px}
+#top{position:fixed;top:0;left:0;right:0;z-index:10;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 40px;background:linear-gradient(var(--bg) 60%,var(--bg0));pointer-events:none}
+#top>*{pointer-events:auto}
+#bar{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.3px}
+.zoom button{width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--fg);font-size:22px;cursor:pointer}
+#fr{display:flex;gap:8px;align-items:center;margin-top:6px}
+#tags{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding-bottom:2px}
+#ev{flex:none;max-width:150px;appearance:none;-webkit-appearance:none;border:0;border-radius:99px;padding:6px 30px 6px 14px;background-color:var(--chip);color:var(--fg);font:inherit;font-size:14px;cursor:pointer;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+#tags::-webkit-scrollbar{display:none}
+#tags button,.chip{flex:none;border:0;border-radius:99px;padding:6px 13px;background:var(--chip);color:var(--fg);font:inherit;font-size:14px;cursor:pointer;transition:background .25s,color .25s}
+#tags button.on{background:var(--fg);color:var(--bg)}
+#bot{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 70px);z-index:10;background:linear-gradient(var(--bg0),var(--bg));pointer-events:none}
+#grid{position:relative;overflow:hidden}
+.it{position:absolute;transform-origin:0 0;overflow:hidden;border-radius:8px;background:var(--chip);cursor:pointer;opacity:1;transition:opacity .35s}
+.it.off{opacity:0;pointer-events:none}
+.it.lift{visibility:hidden}
+.it img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s}
+.it img.ld{opacity:1}
+#empty{padding:120px 14px;color:var(--mute);text-align:center}
+#lb{position:fixed;inset:0;z-index:30;visibility:hidden;transition:visibility 0s .45s}
+#lb.on{visibility:visible;transition:visibility 0s}
+#bg{position:absolute;inset:0;background:var(--bg);opacity:0;transition:opacity .4s}
+.on #bg{opacity:1}
+#fly{position:absolute;transform-origin:0 0;touch-action:none;will-change:transform;transition:transform .45s var(--ease),opacity .25s}
+#big{width:100%;height:100%;object-fit:cover;display:block;border-radius:14px;touch-action:none;user-select:none;-webkit-user-drag:none;will-change:transform}
+#big.anim{transition:transform .32s var(--ease)}
+#ui{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;display:flex;justify-content:space-between;padding:0 8px;opacity:0;transition:opacity .3s}
+.on #ui{opacity:1}
+#ui button{border:0;background:none;color:var(--fg);font:inherit;font-size:17px;padding:8px 12px;cursor:pointer}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:12px 18px calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+#cap.show{opacity:1;transition-delay:.25s}
+#cap.hide{opacity:0!important;transition-delay:0s}
+#cap b{display:block;font-size:18px}
+#cap span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+#ct{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#ct .chip{pointer-events:auto;padding:4px 11px;font-size:13px}
+
+.ep{position:relative;flex:none;overflow:hidden;border-radius:12px;cursor:pointer;transform-origin:0 0;background:var(--chip);transition:transform .5s var(--ease),opacity .3s}
+.ep.mn{border-radius:16px;cursor:default}
+.ep img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none}
+#evv{display:none;position:absolute;inset:0;overflow-y:auto;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.ev #evv{display:flex}
+#evtop{display:flex;flex-direction:column;gap:16px;align-items:flex-start;position:relative;z-index:2}
+#evmain{flex:none;display:flex}
+#evinfo{min-width:0;flex:1;opacity:0;transition:opacity .35s}
+.on #evinfo{opacity:1;transition-delay:.2s}
+#evstrip{display:flex;flex-wrap:wrap;gap:10px;position:relative;z-index:1;opacity:0;transition:opacity .35s}
+.on #evstrip{opacity:1;transition-delay:.25s}
+#evt{margin:0;font-size:clamp(26px,4vw,38px);font-weight:700;letter-spacing:-.4px;line-height:1.1}
+#evm{margin-top:10px;color:var(--mute);font-size:15px}
+#eva{margin:10px 0 0;font-size:15px;max-width:46ch}
+#evcap{margin-top:14px;transition:opacity .16s}
+#evcap.dim{opacity:0}
+#evc{font-style:italic;font-size:16px}
+#evs{color:var(--mute);font-size:14px;margin-top:2px}
+#evtg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#evtg .chip{padding:4px 11px;font-size:13px}
+#evn{margin-top:14px;color:var(--mute);font-size:13px}
+.lnk{border:0;background:none;color:var(--fg);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:0;margin-left:8px}
+#eva:empty,#evm:empty,#evc:empty,#evs:empty,#evtg:empty,#evstrip:empty{display:none}
+@media(min-width:820px){#evv{padding:calc(env(safe-area-inset-top,0px) + 70px) 56px 28px;justify-content:center}#evtop{flex-direction:row;align-items:center;gap:44px}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div id="bar"><h1>Gallery</h1><div class="zoom"><button id="out" aria-label="Zoom out">&minus;</button><button id="in" aria-label="Zoom in">+</button></div></div>
+  <div id="fr"><select id="ev" hidden aria-label="Event"></select><div id="tags"></div></div>
+</div>
+<div id="bot"></div>
+<div id="grid"></div>
+<div id="empty" hidden>No photos yet.</div>
+
+<div id="lb">
+  <div id="bg"></div>
+  <div id="fly"><img id="big" alt=""></div>
+  <div id="evv">
+    <div id="evtop">
+      <div id="evmain"></div>
+      <div id="evinfo">
+        <h2 id="evt"></h2>
+        <div id="evm"></div>
+        <p id="eva"></p>
+        <div id="evcap"><div id="evc"></div><div id="evs"></div><div id="evtg"></div></div>
+        <div id="evn"><span id="evnt"></span><button class="lnk" id="evall">View all in the grid</button></div>
+      </div>
+    </div>
+    <div id="evstrip"></div>
+  </div>
+  <div id="ui"><button id="prev">&lsaquo; Prev</button><button id="close">Done</button><button id="next">Next &rsaquo;</button></div>
+  <div id="cap"><b id="t"></b><span id="s"></span><div id="ct"></div></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const grid = $('grid'), G = 2, PRE = [60, 90, 130, 190, 280, 420, 620];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let H = 170, items = [], tag = '', anchor = null, curH = 1, raf = 0, snapT = 0, cur = 0;
+try { H = +localStorage.getItem('rowH') || 170; } catch (e) {}
+
+/* ---------- layout: justified rows, original aspect ratios kept ---------- */
+const sched = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; layout(); }); };
+function layout() {
+  const W = grid.clientWidth; if (!W) return;
+  let row = [], sum = 0, y = 0;
+  const put = h => {
+    let x = 0;
+    for (const it of row) { const w = it.a * h, s = it.el.style; s.left = x + 'px'; s.top = y + 'px'; s.width = w + 'px'; s.height = h + 'px'; x += w + G; }
+    y += h + G; row = []; sum = 0;
+  };
+  for (const it of items) {
+    if (!it.show) continue;
+    row.push(it); sum += it.a;
+    const gaps = (row.length - 1) * G;
+    if (sum * H + gaps >= W) put((W - gaps) / sum);
+  }
+  if (row.length) { const gaps = (row.length - 1) * G; put(Math.min(H, (W - gaps) / sum)); }
+  y = Math.max(0, y - G);
+  grid.style.height = y + 'px'; curH = y;
+  if (anchor && anchor.it) { const r = anchor.it.el.getBoundingClientRect(); scrollBy(0, r.top + anchor.fy * r.height - anchor.vy); }
+}
+function setTop() { grid.style.marginTop = ($('top').offsetHeight - 26) + 'px'; }
+addEventListener('resize', () => { setTop(); sched(); });
+
+/* ---------- smooth zoom: scale the whole grid on the GPU while pinching, then glide into the new layout ---------- */
+let flipId = 0, flipT = 0;
+const nearest = h => PRE.reduce((b, p) => Math.abs(Math.log(h / p)) < Math.abs(Math.log(h / b)) ? p : b, PRE[0]);
+const saveH = () => { try { localStorage.setItem('rowH', H); } catch (e) {} };
+
+function pick(vx, vy) {
+  let best = null, bd = 1e12;
+  for (const it of items) {
+    if (!it.show) continue;
+    const r = it.el.getBoundingClientRect();
+    const dx = Math.max(r.left - vx, 0, vx - r.right), dy = Math.max(r.top - vy, 0, vy - r.bottom), d = dx * dx + dy * dy;
+    if (d < bd) { bd = d; best = { it, fy: clamp((vy - r.top) / Math.max(r.height, 1), 0, 1), vy }; }
+  }
+  return best;
+}
+
+/* FLIP: remember where photos are on screen, apply the change, then animate each photo from old to new place with transforms only */
+function flip(change) {
+  const id = ++flipId, vh = innerHeight, before = new Map();
+  items.forEach(it => {
+    if (!it.show) return;
+    const r = it.el.getBoundingClientRect();
+    if (r.bottom > -300 && r.top < vh + 300) before.set(it, r);
+  });
+  items.forEach(it => { it.el.style.transition = 'opacity .35s'; it.el.style.transform = ''; });
+  change();
+  const run = [];
+  before.forEach((r0, it) => {
+    if (!it.show) return;
+    const r1 = it.el.getBoundingClientRect();
+    if (!r1.width || !r1.height) return;
+    const dx = r0.left - r1.left, dy = r0.top - r1.top, sx = r0.width / r1.width, sy = r0.height / r1.height;
+    if (Math.abs(dx) + Math.abs(dy) < 1 && Math.abs(sx - 1) < .01) return;
+    it.el.style.transform = `translate(${dx}px,${dy}px) scale(${sx},${sy})`;
+    run.push(it);
+  });
+  grid.offsetWidth;
+  run.forEach(it => { it.el.style.transition = 'transform .5s var(--ease), opacity .35s'; it.el.style.transform = ''; });
+  clearTimeout(flipT);
+  flipT = setTimeout(() => { if (id === flipId) items.forEach(it => { it.el.style.transition = ''; }); anchor = null; }, 560);
+}
+
+function startLive(cx, cy) {
+  anchor = pick(cx, cy);
+  const gr = grid.getBoundingClientRect();
+  grid.style.transformOrigin = `${cx - gr.left}px ${cy - gr.top}px`;
+  grid.style.willChange = 'transform';
+}
+function endLive(h, vy) {
+  if (anchor) anchor.vy = vy;
+  flip(() => {
+    grid.style.transform = ''; grid.style.willChange = '';
+    H = nearest(h); saveH(); layout();
+  });
+}
+function step(d) {
+  const h = PRE[clamp(PRE.indexOf(nearest(H)) + d, 0, PRE.length - 1)];
+  if (h === H) return;
+  anchor = pick(innerWidth / 2, innerHeight / 2);
+  flip(() => { H = h; saveH(); layout(); });
+}
+$('in').onclick = () => step(1);
+$('out').onclick = () => step(-1);
+
+let d0 = 0, H0 = 0, r0 = 1, c0 = [0, 0], m1 = [0, 0], tf = 0, wT = 0, wr = 1, wOn = false;
+const td = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+const mp = e => [(e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2];
+addEventListener('touchstart', e => {
+  if (lbOn() || e.touches.length !== 2) return;
+  d0 = td(e); H0 = H; r0 = 1; c0 = mp(e); m1 = c0; startLive(c0[0], c0[1]);
+}, { passive: true });
+addEventListener('touchmove', e => {
+  if (!d0 || e.touches.length !== 2) return;
+  e.preventDefault();
+  r0 = clamp(td(e) / d0, 50 / H0, 700 / H0); m1 = mp(e);
+  if (!tf) tf = requestAnimationFrame(() => { tf = 0; grid.style.transform = `translate(${m1[0] - c0[0]}px,${m1[1] - c0[1]}px) scale(${r0})`; });
+}, { passive: false });
+const tend = e => {
+  if (!d0 || e.touches.length >= 2) return;
+  d0 = 0; cancelAnimationFrame(tf); tf = 0;
+  grid.style.transform = `translate(${m1[0] - c0[0]}px,${m1[1] - c0[1]}px) scale(${r0})`;
+  endLive(H0 * r0, m1[1]);
+};
+addEventListener('touchend', tend);
+addEventListener('touchcancel', tend);
+document.addEventListener('gesturestart', e => e.preventDefault());
+addEventListener('wheel', e => {
+  if (!e.ctrlKey || lbOn()) return;
+  e.preventDefault();
+  if (!wOn) { wOn = true; wr = 1; startLive(e.clientX, e.clientY); }
+  wr = clamp(wr * (e.deltaY < 0 ? 1.05 : 0.95), 50 / H, 700 / H);
+  grid.style.transform = `scale(${wr})`;
+  const vy = e.clientY, base = H;
+  clearTimeout(wT); wT = setTimeout(() => { wOn = false; endLive(base * wr, vy); }, 180);
+}, { passive: false });
+
+/* ---------- data ---------- */
+const GALLERY_BASE = 'https://raw.githubusercontent.com/adp-sudo/gallery-trial/main/';
+
+const jget = n => fetch(GALLERY_BASE + n + '?' + Date.now())
+  .then(r => r.ok ? r.json() : [])
+  .catch(() => []);
+let ev = '';
+Promise.all([jget('photos.json'), jget('events.json')]).then(([data, evs]) => {
+  $('empty').hidden = data.length > 0;
+  items = data.map((p, i) => {
+   p = {
+  ...p,
+  src: new URL(p.src, GALLERY_BASE).href,
+  th: p.th ? new URL(p.th, GALLERY_BASE).href : new URL(p.src, GALLERY_BASE).href
+}; const el = document.createElement('div'); el.className = 'it';
+    const im = new Image(); im.decoding = 'async'; im.alt = p.title || '';
+    const it = { p, el, im, a: p.w && p.h ? clamp(p.w / p.h, .3, 4) : 1, show: true };
+    im.onload = () => { im.classList.add('ld'); if (!p.w) { it.a = clamp(im.naturalWidth / im.naturalHeight, .3, 4); sched(); } };
+    im.src = p.th || p.src;
+    el.append(im); el.onclick = () => openLB(i); grid.append(el);
+    return it;
+  });
+  const evl = (Array.isArray(evs) ? evs : []).map(e => typeof e === 'string' ? { name: e } : e).filter(e => e && e.name);
+  evl.forEach(e => { evMeta[e.name] = e; });
+  buildEvents(evl.map(e => e.name)); buildTags(); setTop(); layout();
+});
+
+/* ---------- events and tags ---------- */
+function buildEvents(evs) {
+  const used = new Set(items.map(it => it.p.event).filter(Boolean));
+  const names = [...evs.filter(n => used.has(n)), ...[...used].filter(n => !evs.includes(n))];
+  const sel = $('ev'); sel.innerHTML = '';
+  if (!names.length) return;
+  sel.append(new Option('All events', ''));
+  names.forEach(n => sel.append(new Option(n, n)));
+  sel.hidden = false;
+  sel.onchange = () => { ev = sel.value; tag = ''; buildTags(); applyFilter(); setTop(); };
+}
+const inEv = it => !ev || it.p.event === ev;
+function buildTags() {
+  const c = {};
+  items.filter(inEv).forEach(it => (it.p.tags || []).forEach(t => c[t] = (c[t] || 0) + 1));
+  const ts = Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b));
+  const box = $('tags'); box.innerHTML = '';
+  if (!ts.length) return;
+  ['', ...ts].forEach(t => {
+    const b = document.createElement('button'); b.textContent = t || 'All'; b.dataset.t = t;
+    b.onclick = () => setTag(t === tag ? '' : t); box.append(b);
+  });
+  markTags();
+}
+function markTags() { document.querySelectorAll('#tags button').forEach(b => b.classList.toggle('on', b.dataset.t === tag)); }
+function applyFilter() {
+  anchor = null;
+  flip(() => {
+    items.forEach(it => { it.show = inEv(it) && (!tag || (it.p.tags || []).includes(tag)); it.el.classList.toggle('off', !it.show); });
+    markTags(); layout(); scrollTo(0, 0);
+  });
+}
+function setTag(t) { tag = t; applyFilter(); }
+
+/* ---------- lightbox: shared-element open and close ---------- */
+const lb = $('lb'), fly = $('fly'), big = $('big'), cap = $('cap');
+let fx = 0, fy = 0, fw = 0, fh = 0, s = 1, x = 0, y = 0, aT = 0;
+const lbOn = () => lb.classList.contains('on');
+const place = r => `translate(${r.left - fx}px,${r.top - fy}px) scale(${r.width / fw},${r.height / fh})`;
+function fit(it) {
+  const vw = innerWidth, vh = innerHeight, ah = vh - 190;
+  let w = vw, h = w / it.a; if (h > ah) { h = ah; w = h * it.a; }
+  fw = w; fh = h; fx = (vw - w) / 2; fy = 64 + (ah - h) / 2;
+  Object.assign(fly.style, { width: w + 'px', height: h + 'px', left: fx + 'px', top: fy + 'px' });
+}
+function fillCap(it) {
+  $('t').textContent = it.p.title || ''; $('s').textContent = it.p.sub || '';
+  const ct = $('ct'); ct.innerHTML = '';
+  (it.p.tags || []).forEach(t => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = t;
+    b.onclick = () => { closeLB(true); setTag(t); }; ct.append(b);
+  });
+}
+function loadFull(it) {
+  if (!it.p.th || it.p.th === it.p.src) return;
+  const f = new Image(); f.onload = () => { if (items[cur] === it) big.src = f.src; }; f.src = it.p.src;
+}
+function apply() { big.style.transform = `translate(${x}px,${y}px) scale(${s})`; cap.classList.toggle('hide', s > 1.05); }
+
+function openPlain(i) {
+  cur = i; const it = items[i], r = it.el.getBoundingClientRect();
+  fillCap(it); fit(it); big.src = it.im.currentSrc || it.im.src; loadFull(it);
+  s = 1; x = y = 0; apply();
+  fly.style.transition = 'none'; fly.style.opacity = 1; fly.style.transform = place(r);
+  lb.classList.add('on'); fly.offsetWidth;
+  fly.style.transition = ''; fly.style.transform = 'translate(0,0) scale(1)';
+  it.el.classList.add('lift'); cap.classList.add('show');
+}
+function closePlain(fade) {
+  const it = items[cur], r = it.el.getBoundingClientRect();
+  s = 1; x = y = 0; big.classList.add('anim'); apply();
+  if (!fade && it.show && r.bottom > 60 && r.top < innerHeight - 40) fly.style.transform = place(r);
+  else fly.style.opacity = 0;
+  lb.classList.remove('on'); cap.classList.remove('show');
+  setTimeout(() => { if (!lbOn()) { it.el.classList.remove('lift'); big.classList.remove('anim'); } }, 460);
+}
+function goPlain(d) {
+  let n = cur;
+  do { n = (n + d + items.length) % items.length; } while (!items[n].show && n !== cur);
+  if (n === cur) return;
+  items[cur].el.classList.remove('lift'); fly.style.opacity = 0; cap.classList.remove('show');
+  setTimeout(() => {
+    cur = n; const it = items[n]; it.el.classList.add('lift'); fit(it);
+    fly.style.transition = 'none'; fly.style.transform = 'translate(0,0) scale(1)';
+    big.src = it.im.currentSrc || it.im.src; s = 1; x = y = 0; apply(); fillCap(it); fly.offsetWidth;
+    fly.style.transition = ''; fly.style.opacity = 1; cap.classList.add('show'); loadFull(it);
+  }, 220);
+}
+$('close').onclick = () => closeLB();
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('bg').onclick = () => closeLB();
+addEventListener('keydown', e => {
+  if (!lbOn()) return;
+  if (e.key === 'Escape') closeLB();
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === 'ArrowRight') go(1);
+});
+
+/* pinch, pan and double tap inside the lightbox, focused on the fingers */
+const pts = new Map();
+let lD = 0, lM = null, sx = 0, sy = 0, tapT = 0, multi = false;
+const vals = () => [...pts.values()];
+const dd = () => { const v = vals(); return Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); };
+const mid = () => { const v = vals(); return [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2]; };
+function settle() {
+  s = clamp(s, 1, 6);
+  const mx = Math.max(0, (fw * s - innerWidth) / 2), my = Math.max(0, (fh * s - innerHeight) / 2);
+  x = clamp(x, -mx, mx); y = clamp(y, -my, my);
+  if (s === 1) x = y = 0;
+  big.classList.add('anim'); apply();
+  clearTimeout(aT); aT = setTimeout(() => big.classList.remove('anim'), 360);
+}
+function dbl(cx, cy) {
+  if (s > 1.05) { s = 1; x = y = 0; }
+  else { const px = cx - (fx + fw / 2), py = cy - (fy + fh / 2); s = 2.5; x = px - px * 2.5; y = py - py * 2.5; }
+  settle();
+}
+fly.onpointerdown = e => {
+  fly.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+  clearTimeout(aT); big.classList.remove('anim');
+  if (pts.size === 2) { multi = true; lD = dd(); lM = mid(); }
+  else {
+    sx = e.clientX; sy = e.clientY; const t = Date.now();
+    if (t - tapT < 280) dbl(e.clientX, e.clientY);
+    tapT = t;
+  }
+};
+fly.onpointermove = e => {
+  const p = pts.get(e.pointerId); if (!p) return;
+  if (pts.size === 2) {
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const d = dd(), m = mid(), ns = clamp(s * d / lD, .6, 6), k = ns / s;
+    const px = m[0] - (fx + fw / 2), py = m[1] - (fy + fh / 2);
+    x = px - (px - x) * k + (m[0] - lM[0]); y = py - (py - y) * k + (m[1] - lM[1]);
+    s = ns; lD = d; lM = m;
+  } else {
+    if (s > 1.01) { x += e.clientX - p[0]; y += e.clientY - p[1]; }
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+  }
+  apply();
+};
+const up = e => {
+  if (!pts.has(e.pointerId)) return;
+  const solo = pts.size === 1 && !multi;
+  pts.delete(e.pointerId);
+  if (solo && s <= 1.01 && Math.abs(e.clientX - sx) > 70 && Math.abs(e.clientY - sy) < 60) go(e.clientX < sx ? 1 : -1);
+  if (pts.size === 0) { multi = false; settle(); }
+};
+fly.onpointerup = up; fly.onpointercancel = up;
+lb.addEventListener('wheel', e => {
+  e.preventDefault();
+  const ns = clamp(s * (e.deltaY < 0 ? 1.1 : 0.9), 1, 6), k = ns / s;
+  const px = e.clientX - (fx + fw / 2), py = e.clientY - (fy + fh / 2);
+  x = px - (px - x) * k; y = py - (py - y) * k; s = ns;
+  if (s === 1) x = y = 0; apply();
+}, { passive: false });
+
+/* ---------- event view: main photo, a little about the event, the other photos from it ---------- */
+const evv = $('evv'), evmain = $('evmain'), evstrip = $('evstrip');
+const evMeta = {};
+let evMode = false, evName = '', evList = [], evStrip = [], evT = 0;
+const fmtDate = d => { if (!d) return ''; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+
+function mkEp(it) {
+  if (it.ep) return it.ep;
+  const ep = document.createElement('div'); ep.className = 'ep';
+  const im = new Image(); im.alt = it.p.title || ''; im.draggable = false; im.src = it.im.currentSrc || it.im.src;
+  ep.append(im); ep.onclick = () => { if (items[cur] !== it) swapMain(it); };
+  it.ep = ep; it.epi = im; return ep;
+}
+function upgrade(it) {
+  const p = it.p; if (!p.th || p.th === p.src || it.full) return;
+  const f = new Image(); f.onload = () => { it.full = true; it.epi.src = f.src; }; f.src = p.src;
+}
+function sizeEp(it, main) {
+  const wide = innerWidth >= 820, pad = wide ? 56 : 16, cw = innerWidth - 2 * pad;
+  const maxW = wide ? cw * 0.6 : cw, maxH = wide ? innerHeight - 220 : innerHeight * 0.4, th = wide ? 92 : 68;
+  const st = it.ep.style;
+  if (main) { const w = Math.min(maxW, maxH * it.a); st.width = w + 'px'; st.height = (w / it.a) + 'px'; }
+  else { st.width = (th * it.a) + 'px'; st.height = th + 'px'; }
+  it.ep.classList.toggle('mn', main);
+}
+function renderEv() {
+  const m = items[cur];
+  evmain.innerHTML = ''; evstrip.innerHTML = '';
+  sizeEp(m, true); evmain.append(m.ep);
+  evStrip.forEach(it => { sizeEp(it, false); evstrip.append(it.ep); });
+}
+function fillEv(it) {
+  const m = evMeta[evName] || {}, p = it.p, n = evList.length;
+  $('evt').textContent = evName;
+  $('evm').textContent = [m.type, fmtDate(m.date)].filter(Boolean).join(', ');
+  $('eva').textContent = m.about || '';
+  $('evc').textContent = p.title || '';
+  $('evs').textContent = p.sub || '';
+  const tg = $('evtg'); tg.innerHTML = '';
+  (p.tags || []).forEach(t => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = '#' + t;
+    b.onclick = () => { closeLB(true); setTag(t); }; tg.append(b);
+  });
+  $('evnt').textContent = n + (n === 1 ? ' photo' : ' photos') + ' from this event';
+  $('evall').hidden = ev === evName || $('ev').hidden;
+}
+$('evall').onclick = () => { const name = evName; closeLB(true); ev = name; $('ev').value = name; tag = ''; buildTags(); applyFilter(); setTop(); };
+
+function openEv(i) {
+  const it = items[i], r = it.el.getBoundingClientRect();
+  clearTimeout(evT);
+  cur = i; evName = it.p.event; evMode = true;
+  evList = items.filter(x => x.p.event === evName);
+  evStrip = evList.filter(x => x !== it);
+  evList.forEach(mkEp);
+  fly.style.display = 'none';
+  lb.classList.add('ev');
+  renderEv(); fillEv(it); upgrade(it);
+  const ep = it.ep, r1 = ep.getBoundingClientRect();
+  ep.style.transition = 'none';
+  ep.style.transform = `translate(${r.left - r1.left}px,${r.top - r1.top}px) scale(${r.width / r1.width},${r.height / r1.height})`;
+  evv.offsetWidth;
+  ep.style.transition = ''; ep.style.transform = '';
+  lb.classList.add('on');
+  it.el.classList.add('lift');
+}
+
+/* clicking another photo of the event: it takes the main spot, the old main goes into its place in the row */
+function swapMain(it) {
+  if (items[cur] === it || evStrip.indexOf(it) < 0) return;
+  const els = evList.map(x => x.ep), before = new Map();
+  els.forEach(e => { before.set(e, e.getBoundingClientRect()); e.style.transition = 'none'; e.style.transform = ''; });
+  const old = items[cur], k = evStrip.indexOf(it);
+  evStrip[k] = old;
+  old.el.classList.remove('lift'); cur = items.indexOf(it); it.el.classList.add('lift');
+  renderEv(); upgrade(it);
+  const run = [];
+  els.forEach(e => {
+    const r0 = before.get(e), r1 = e.getBoundingClientRect();
+    if (!r1.width || !r1.height) return;
+    const dx = r0.left - r1.left, dy = r0.top - r1.top, sx = r0.width / r1.width, sy = r0.height / r1.height;
+    if (Math.abs(dx) + Math.abs(dy) < 1 && Math.abs(sx - 1) < .01) return;
+    e.style.transform = `translate(${dx}px,${dy}px) scale(${sx},${sy})`; run.push(e);
+  });
+  evv.offsetWidth;
+  els.forEach(e => { e.style.transition = ''; e.style.transform = ''; });
+  const box = $('evcap'); box.classList.add('dim');
+  setTimeout(() => { fillEv(it); box.classList.remove('dim'); }, 160);
+}
+
+function closeEv(fade) {
+  const it = items[cur], ep = it.ep, r = it.el.getBoundingClientRect();
+  const vis = !fade && it.show && r.bottom > 60 && r.top < innerHeight - 40;
+  if (vis) {
+    const r0 = ep.getBoundingClientRect();
+    ep.style.transform = `translate(${r.left - r0.left}px,${r.top - r0.top}px) scale(${r.width / r0.width},${r.height / r0.height})`;
+  } else ep.style.opacity = 0;
+  lb.classList.remove('on');
+  clearTimeout(evT); evT = setTimeout(() => { if (!lbOn()) endEv(); }, 480);
+}
+function endEv() {
+  clearTimeout(evT);
+  if (!evMode) return;
+  evList.forEach(x => { x.el.classList.remove('lift'); if (x.ep) x.ep.style.cssText = ''; });
+  evmain.innerHTML = ''; evstrip.innerHTML = '';
+  lb.classList.remove('ev'); evMode = false; fly.style.display = '';
+}
+function goEv(d) {
+  const k = evList.indexOf(items[cur]);
+  swapMain(evList[(k + d + evList.length) % evList.length]);
+}
+
+/* one entry point for each action, picks the event view or the plain viewer */
+function openLB(i) { if (evMode && !lbOn()) endEv(); if (items[i].p.event) openEv(i); else openPlain(i); }
+function closeLB(fade) { if (evMode) closeEv(fade); else closePlain(fade); }
+function go(d) { if (evMode) goEv(d); else goPlain(d); }
+evv.onclick = e => { if (e.target === evv || e.target.id === 'evtop') closeLB(); };
+addEventListener('resize', () => { if (evMode && lbOn()) renderEv(); });
+</script>
+</body>
+</html>
