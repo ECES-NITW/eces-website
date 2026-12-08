@@ -13,6 +13,10 @@ const MAGNETIC = ".action-primary, .nav-cta, .home-event-cta, [data-magnetic]";
 const TRAIL_POINTS = 14;
 const PING_LIFE = 0.55;
 const ROOT_CLASS = "eces-cursor";
+// The cursor rules from site-effects.module.css, added to same-origin iframes, which don't get this page's
+// styles. !important because a framed page's own `cursor: pointer` rules can be more specific.
+const FRAME_CSS = `html.${ROOT_CLASS}, html.${ROOT_CLASS} * { cursor: none !important; }
+html.${ROOT_CLASS} :is(input, textarea, select, [contenteditable="true"]) { cursor: auto !important; }`;
 
 export function startSignalCursor({ canvas, dot, ring }: CursorElements, classes: CursorClasses): () => void {
   const context = canvas.getContext("2d");
@@ -153,10 +157,13 @@ export function startSignalCursor({ canvas, dot, ring }: CursorElements, classes
     magnet.ty = Math.max(-6, Math.min(6, (y - cy) * 0.28));
   };
 
-  const onMove = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
+  let leaveTimer = 0, blurTimer = 0;
+
+  /** Moves the cursor to (x, y) in this page's coordinates. `target` may be inside a same-origin iframe. */
+  const track = (x: number, y: number, target: Element | null) => {
+    clearTimeout(leaveTimer);
+    pointer.x = x;
+    pointer.y = y;
     if (!visible) {
       visible = true;
       ringPos.x = pointer.x; ringPos.y = pointer.y;
@@ -165,20 +172,21 @@ export function startSignalCursor({ canvas, dot, ring }: CursorElements, classes
       ring.classList.add(classes.visible);
     }
     place(dot, pointer.x, pointer.y);
-    const target = event.target instanceof Element ? event.target : null;
     const overText = !!target?.closest(TEXT_FIELD);
     ring.classList.toggle(classes.text, overText);
     dot.classList.toggle(classes.text, overText);
     ring.classList.toggle(classes.active, !overText && !!target?.closest(INTERACTIVE));
-    updateMagnet(target, pointer.x, pointer.y);
+    // Magnets are measured in this page's coordinates, so only this page's elements pull.
+    updateMagnet(target?.ownerDocument === document ? target : null, pointer.x, pointer.y);
     start();
   };
-  const onDown = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+  const press = (x: number, y: number) => {
     ring.classList.add(classes.pressed);
-    pings.push({ x: event.clientX, y: event.clientY, age: 0 });
+    pings.push({ x, y, age: 0 });
     start();
   };
+  const onMove = (event: PointerEvent) => { if (isPointer(event)) track(event.clientX, event.clientY, asElement(event.target)); };
+  const onDown = (event: PointerEvent) => { if (isPointer(event)) press(event.clientX, event.clientY); };
   const onUp = () => ring.classList.remove(classes.pressed);
   const onLeave = () => {
     visible = false;
@@ -187,27 +195,86 @@ export function startSignalCursor({ canvas, dot, ring }: CursorElements, classes
     for (const magnet of magnets) { magnet.tx = 0; magnet.ty = 0; }
     start();
   };
+  // The pointer may only be crossing between this page and an iframe on it, which sends a move right
+  // away and cancels this; otherwise it has left the window.
+  const leaveSoon = () => { clearTimeout(leaveTimer); leaveTimer = window.setTimeout(onLeave, 80); };
+  // Clicking into an iframe on this page also blurs the window; hide only when focus left the page.
+  const onBlur = () => { clearTimeout(blurTimer); blurTimer = window.setTimeout(() => { if (!document.hasFocus()) onLeave(); }); };
   const onVisibility = () => (document.hidden ? (cancelAnimationFrame(raf), (raf = 0)) : start());
+
+  // Same-origin iframes (the gallery is one) keep pointer events to themselves, so listen inside them
+  // too and shift their coordinates into this page's. Cross-origin iframes keep the native cursor.
+  const frameCleanups: (() => void)[] = [];
+  const watchFrame = (frame: HTMLIFrameElement) => {
+    let detach = () => {};
+    const attach = () => {
+      detach();
+      let doc: Document | null = null;
+      try { doc = frame.contentDocument; } catch { /* cross-origin */ }
+      const win = frame.contentWindow;
+      if (!doc?.documentElement || !win) return;
+      const frameRoot = doc.documentElement;
+      frameRoot.classList.add(ROOT_CLASS);
+      const style = doc.createElement("style");
+      style.textContent = FRAME_CSS;
+      (doc.head ?? frameRoot).appendChild(style);
+      const shift = (event: PointerEvent): [number, number] => {
+        const box = frame.getBoundingClientRect();
+        return [event.clientX + box.left + frame.clientLeft, event.clientY + box.top + frame.clientTop];
+      };
+      const move = (event: PointerEvent) => { if (isPointer(event)) track(...shift(event), asElement(event.target)); };
+      const down = (event: PointerEvent) => { if (isPointer(event)) press(...shift(event)); };
+      win.addEventListener("pointermove", move, { passive: true });
+      win.addEventListener("pointerdown", down, { passive: true });
+      win.addEventListener("pointerup", onUp, { passive: true });
+      win.addEventListener("blur", onBlur);
+      frameRoot.addEventListener("pointerleave", leaveSoon);
+      detach = () => {
+        win.removeEventListener("pointermove", move);
+        win.removeEventListener("pointerdown", down);
+        win.removeEventListener("pointerup", onUp);
+        win.removeEventListener("blur", onBlur);
+        frameRoot.removeEventListener("pointerleave", leaveSoon);
+        frameRoot.classList.remove(ROOT_CLASS);
+        style.remove();
+        detach = () => {};
+      };
+    };
+    // Each page load inside the iframe is a new document, so attach again on load.
+    frame.addEventListener("load", attach);
+    attach();
+    frameCleanups.push(() => { frame.removeEventListener("load", attach); detach(); });
+  };
 
   resize();
   window.addEventListener("resize", resize);
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerdown", onDown, { passive: true });
   window.addEventListener("pointerup", onUp, { passive: true });
-  window.addEventListener("blur", onLeave);
-  root.addEventListener("pointerleave", onLeave);
+  window.addEventListener("blur", onBlur);
+  root.addEventListener("pointerleave", leaveSoon);
   document.addEventListener("visibilitychange", onVisibility);
+  document.querySelectorAll("iframe").forEach(watchFrame);
 
   return () => {
     cancelAnimationFrame(raf);
+    clearTimeout(leaveTimer);
+    clearTimeout(blurTimer);
     root.classList.remove(ROOT_CLASS);
     for (const magnet of magnets) magnet.el.style.translate = "";
+    for (const cleanup of frameCleanups) cleanup();
     window.removeEventListener("resize", resize);
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerdown", onDown);
     window.removeEventListener("pointerup", onUp);
-    window.removeEventListener("blur", onLeave);
-    root.removeEventListener("pointerleave", onLeave);
+    window.removeEventListener("blur", onBlur);
+    root.removeEventListener("pointerleave", leaveSoon);
     document.removeEventListener("visibilitychange", onVisibility);
   };
 }
+
+const isPointer = (event: PointerEvent) => event.pointerType === "mouse" || event.pointerType === "pen";
+
+// Checks the node type because `instanceof Element` is false for elements inside an iframe (another window's Element).
+const asElement = (target: EventTarget | null): Element | null =>
+  target && (target as Node).nodeType === Node.ELEMENT_NODE ? (target as Element) : null;
