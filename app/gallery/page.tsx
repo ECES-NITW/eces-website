@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import styles from "./gallery.module.css";
 
 export const metadata: Metadata = {
   title: "Gallery | ECE Society NIT Warangal",
@@ -7,23 +8,13 @@ export const metadata: Metadata = {
 
 export default function GalleryPage() {
   return (
-    <main
-      style={{
-        width: "100%",
-        minHeight: "750px",
-        paddingTop: "12px",
-      }}
-    >
+    <main className={styles.page}>
+      {/* The gallery lives in public/gallery/embed.html. Don't name it index.html: Cloudflare would then
+          redirect /gallery to /gallery/ and serve that file on its own, skipping this page and the site shell. */}
       <iframe
-        src="/gallery/index.html"
+        className={styles.frame}
+        src="/gallery/embed.html"
         title="ECE Society Gallery"
-        style={{
-          display: "block",
-          width: "100%",
-          height: "calc(100svh - 84px)",
-          minHeight: "750px",
-          border: "none",
-        }}
         loading="eager"
       />
     </main>

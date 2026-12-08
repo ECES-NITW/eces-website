@@ -1,0 +1,29 @@
+/* The gallery itself is public/gallery/embed.html, shown in an iframe. This page lines it up with the
+   site header and fills the rest of the screen below it. */
+
+.page {
+  width: min(1380px, calc(100% - 68px));
+  margin-inline: auto;
+  padding-top: 12px;
+}
+
+/* Transparent so the site's circuit-board background shows through. embed.html must keep
+   color-scheme: dark to match, or browsers paint the iframe opaque. */
+.frame {
+  display: block;
+  width: 100%;
+  height: calc(100svh - 96px); /* 84px header + 12px gap */
+  min-height: 750px;
+  border: 0;
+  background: transparent;
+  color-scheme: dark;
+}
+
+@media (max-width: 900px) {
+  .page { width: calc(100% - 40px); }
+  .frame { height: calc(100svh - 82px); } /* the header is 70px here */
+}
+
+@media (max-width: 640px) {
+  .page { width: calc(100% - 34px); }
+}
