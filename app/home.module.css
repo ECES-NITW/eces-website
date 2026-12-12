@@ -103,3 +103,49 @@ section.whatsOn { padding-block: 120px 110px; }
   .trackRow svg { grid-column: 2; grid-row: 1 / 4; }
   .about { padding: 90px 0; }
 }
+.recruitmentBanner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  width: min(1220px, calc(100% - 68px));
+  margin: 18px auto 0;
+  padding: 14px 18px;
+  background: linear-gradient(110deg, #102743, #081629 76%);
+  border: 1px solid #294969;
+  border-radius: 12px;
+}
+
+.recruitmentIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: #183858;
+  border-radius: 9px;
+  color: var(--cyan);
+}
+.recruitmentCopy h2 { color: var(--ice); font-size: 1.65rem; font-weight: 600; line-height: 1; }
+.recruitmentCopy p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.35; }
+.recruitmentBanner a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #5282a6;
+  border-radius: 7px;
+  color: #d5efff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recruitmentBanner a:hover { background: #1e3e5c; border-color: var(--cyan); }
+.recruitmentBanner a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+
+@media (max-width: 900px) { .recruitmentBanner { width: calc(100% - 40px); } }
+@media (max-width: 540px) {
+  .recruitmentBanner { width: calc(100% - 34px); grid-template-columns: auto 1fr; gap: 10px 12px; padding: 13px; }
+  .recruitmentBanner a { grid-column: 2; justify-self: start; }
+}

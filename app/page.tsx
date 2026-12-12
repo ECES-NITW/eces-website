@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Camera } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Camera, Radio } from "lucide-react";
 import { AboutSection } from "@/components/about-section";
 import DecryptedText from "@/components/react-bits/decrypted-text";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
@@ -7,6 +7,8 @@ import { SignalSculpture } from "@/components/signal-sculpture";
 import { describeEventWhen } from "@/lib/event-format";
 import { listEvents, type EventRecord } from "@/lib/events";
 import { plannedRoadmapSections } from "@/lib/roadmap-sections";
+import { getRecruitmentSettings } from "@/lib/recruitment";
+import { isRecruitmentOpen } from "@/lib/recruitment-format";
 import { roadmapTracks } from "@/lib/roadmaps";
 import { getSection, siteSections, type SiteSectionId } from "@/lib/site-sections";
 import { teamGroups } from "@/lib/team";
@@ -130,8 +132,20 @@ const roadmapRows = [
 ];
 
 export default async function Home() {
-  const events = pickEvents(await loadEvents());
+  const [eventRecords, recruitment] = await Promise.all([loadEvents(), getRecruitmentSettings().catch((error) => {
+    console.error("Could not load recruitment settings", error);
+    return null;
+  })]);
+  const events = pickEvents(eventRecords);
   return <main>
+    {recruitment && isRecruitmentOpen(recruitment) && <aside className={styles.recruitmentBanner} aria-labelledby="home-recruitment-title">
+      <div className={styles.recruitmentIcon}><Radio size={24} strokeWidth={1.6} aria-hidden="true" /></div>
+      <div className={styles.recruitmentCopy}>
+        <h2 id="home-recruitment-title">Join ECES</h2>
+        <p>Applications are open for first-year ECE students.</p>
+      </div>
+      <a href="/recruitment">Apply to ECES <ArrowUpRight size={17} aria-hidden="true" /></a>
+    </aside>}
     <section className="new-hero">
       <div className="hero-scene"><SignalSculpture /></div>
       <div className="hero-copy-new">

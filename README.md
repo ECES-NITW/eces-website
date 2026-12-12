@@ -52,3 +52,9 @@ npm run organizer:invite -- organizer@student.nitw.ac.in --remote
 Share the code privately with the organizer. They enter it on the organizer sign-in page, create a passkey, then sign in with it. An unused code expires after 24 hours. A maintainer can revoke an organizer by removing their matching rows from `organizer_passkeys` and `organizer_invites` in production D1. Removing a passkey also revokes its sessions.
 
 The organizer sign-in uses the production hostname. Branch previews exclude production credentials and organizer sign-in. Keep organizer codes and registration exports out of the repository.
+
+## First-year recruitment
+
+Share `/recruitment` with applicants. The 2026 launch migration opens applications. In `/admin/recruitment`, organizers can close or reopen applications and set an optional deadline in India Standard Time. The homepage announcement appears while applications are open.
+
+After closing, choose **Download CSV**. To review in Google Sheets, use **File → Import**, select **Comma** as the separator and clear **Convert text to numbers, dates, and formulas** so phone numbers stay as entered.
