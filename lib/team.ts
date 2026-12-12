@@ -52,7 +52,7 @@ export const teamGroups: readonly TeamGroup[] = [
       { name: "Sarthak Salvi", email: "ss24ecb0b52@student.nitw.ac.in", portrait: "sarthak-salvi" },
       { name: "Tammali Pranitha", email: "tp24ecb0b58@student.nitw.ac.in", portrait: "tammali-pranitha" },
       { name: "Vamsikrishna Kadali", email: "vk24ecb0b62@student.nitw.ac.in", portrait: "vamsikrishna-kadali" },
-      { name: "Vedika Gotur", email: "vg24ecb0a64@student.nitw.ac.in" },
+      { name: "Vedika Gotur", email: "vg24ecb0a64@student.nitw.ac.in", portrait: "vedika-gotur" },
       { name: "Vishwesh Abbireddi", email: "va24ecb0b66@student.nitw.ac.in", portrait: "vishwesh-abbireddi" },
     ],
   },
