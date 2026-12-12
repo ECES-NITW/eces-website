@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @next/next/no-html-link-for-pages -- Plain links are required by the current Vinext build. */
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, X } from "lucide-react";
@@ -42,7 +43,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </a>
           ))}
         </nav>
-        <a className="nav-cta" href="/events">Register for an event <ArrowUpRight size={16} /></a>
+        <a className="nav-cta" href="/events">Explore events <ArrowUpRight size={16} /></a>
         <button className="nav-toggle" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </header>
       {children}

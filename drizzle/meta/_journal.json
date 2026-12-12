@@ -50,6 +50,13 @@
       "when": 1797078845437,
       "tag": "0006_open_first_year_recruitment",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797080051665,
+      "tag": "0007_hide_placeholder_events",
+      "breakpoints": true
     }
   ]
 }

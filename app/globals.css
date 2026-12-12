@@ -57,7 +57,6 @@ h1,h2,h3 { font-family: "Barlow Condensed", sans-serif; }
   .events-heading h1 { font-size: clamp(60px, 14vw, 88px); }
 }
 /* Public event states driven by the admin. */
-.event-empty-note { color: #b8cfe2; font-size: 15px; padding: 40px 0; margin: 0; border-bottom: 1px solid var(--line); }
 .registration-closed { border: 1px solid var(--line); background: rgba(14,40,74,.6); color: #cfe3f1; font-size: 14px; padding: 16px; margin: 0; }
 /* Admin area: same world as the public site, denser and plainer. */
 .admin-page { width: min(1220px,calc(100% - 68px)); margin: auto; padding: 40px 0 120px; }
