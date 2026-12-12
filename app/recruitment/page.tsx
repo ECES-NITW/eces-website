@@ -23,7 +23,7 @@ export default async function RecruitmentPage() {
     <header className={styles.intro}>
       <h1>Join ECES</h1>
       {open && <>
-        <p>Hey freshers! Fill in your details and answer all seven questions using your institute email address. Write your responses in your own words and avoid using AI. Good luck!</p>
+        <p>First-year recruitment at NIT Warangal. Use your institute email and answer the seven questions in your own words without AI. Good luck!</p>
         {settings.deadline !== null && <p className={styles.deadline}>
           Apply by <time dateTime={new Date(settings.deadline * 1000).toISOString()}>{formatRecruitmentTime(new Date(settings.deadline * 1000))}</time>
         </p>}

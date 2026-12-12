@@ -21,7 +21,7 @@ export const teamQuestionIndex = 2;
 export const recruitmentAnswerLimit = 4000;
 
 export function rollFromInstituteEmail(value: string) {
-  return /^[a-z]*(\d{2}ecb[01][a-z]\d{2})@student\.nitw\.ac\.in$/i
+  return /^[a-z]*(\d{2}[a-z]{3}\d[a-z]\d{2})@student\.nitw\.ac\.in$/i
     .exec(value.trim())?.[1].toUpperCase() ?? "";
 }
 
@@ -30,30 +30,37 @@ export function recruitmentEmailError(value: string) {
   if (!rollNumber || value.trim().length > 254) {
     return "Enter a valid NIT Warangal institute email ending in @student.nitw.ac.in.";
   }
-  if (!rollNumber.startsWith(String(recruitmentCohort).slice(-2))) {
-    return `This recruitment round is for the ${recruitmentCohort} intake.`;
+  if (!rollNumber.startsWith(`${String(recruitmentCohort).slice(-2)}EC`)) {
+    return "Recruitment is only open to first-year ECE students.";
+  }
+  if (!/^\d{2}ECB[01]/.test(rollNumber)) {
+    return "Enter an institute email with a valid ECE roll number.";
   }
 }
 
 export const recruitmentDetailsSchema = z.object({
-  name: z.string().trim().min(2, "Enter your full name.").max(100, "Enter a name of 100 characters or fewer."),
+  name: z.string().max(100, "Enter a name of 100 characters or fewer.")
+    .regex(/^[\p{L} ]*$/u, "Use letters and spaces only for your full name.")
+    .transform((name) => name.trim()).pipe(z.string().min(2, "Enter your full name.")),
   email: z.string().trim().toLowerCase().superRefine((value, context) => {
     const message = recruitmentEmailError(value);
     if (message) context.addIssue({ code: "custom", message });
   }),
   section: z.enum(recruitmentSections, { message: "Choose your section." }),
   phone: z.string().trim().max(32, "Enter a valid mobile number.").refine((value) => {
-    const digits = value.replace(/\D/g, "");
-    return /^\+?[\d(][\d() -]*$/.test(value) && digits.length >= 10 && digits.length <= 15;
-  }, "Enter a valid mobile number, including the country code if needed."),
+    return value.replace(/\D/g, "").length >= 10;
+  }, "Your mobile number must have at least 10 digits.")
+    .refine((value) => /^\+?[\d(][\d() -]*$/.test(value), "Enter a valid mobile number."),
   preferredRoles: z.array(z.enum(recruitmentRoles)).min(1, "Choose at least one preferred role.")
     .max(recruitmentRoles.length).transform((roles) => recruitmentRoles.filter((role) => roles.includes(role))),
 });
 
-export const recruitmentResponsesSchema = z.object({
-  answers: z.array(z.string().trim().min(1, "Enter your answer.").max(recruitmentAnswerLimit))
-    .length(recruitmentQuestions.length),
-  teamRole: z.enum(recruitmentTeamRoles, { message: "Choose the role you would take in a team." }),
+export const recruitmentAnswerSchema = z.string().trim().min(1, "Enter your answer.").max(recruitmentAnswerLimit);
+export const recruitmentTeamRoleSchema = z.enum(recruitmentTeamRoles, { message: "Choose the role you would take in a team." });
+
+const recruitmentResponsesSchema = z.object({
+  answers: z.array(recruitmentAnswerSchema).length(recruitmentQuestions.length),
+  teamRole: recruitmentTeamRoleSchema,
 });
 
 export const recruitmentApplicationSchema = recruitmentDetailsSchema.merge(recruitmentResponsesSchema);

@@ -1,12 +1,12 @@
 "use client";
 
 /* eslint-disable @next/next/no-html-link-for-pages -- Plain links are required by the current Vinext build. */
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  recruitmentAnswerLimit, recruitmentDetailsSchema, recruitmentEmailError,
-  recruitmentQuestions, recruitmentResponsesSchema, recruitmentRoles, recruitmentSections,
-  recruitmentTeamRoles, rollFromInstituteEmail, teamQuestionIndex,
+  recruitmentAnswerLimit, recruitmentAnswerSchema, recruitmentDetailsSchema, recruitmentEmailError,
+  recruitmentQuestions, recruitmentRoles, recruitmentSections,
+  recruitmentTeamRoles, recruitmentTeamRoleSchema, rollFromInstituteEmail, teamQuestionIndex,
 } from "@/lib/recruitment-format";
 import styles from "./recruitment.module.css";
 
@@ -14,10 +14,14 @@ const steps = ["Your details", "Your responses", "Review and submit"];
 
 export function RecruitmentForm() {
   const [step, setStep] = useState(0);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [editing, setEditing] = useState(false);
   const [details, setDetails] = useState({ name: "", email: "", section: "", phone: "", preferredRoles: [] as string[] });
   const [answers, setAnswers] = useState<string[]>(() => recruitmentQuestions.map(() => ""));
   const [teamRole, setTeamRole] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
+  const [nameTouched, setNameTouched] = useState(false);
+  const [phoneTouched, setPhoneTouched] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -26,15 +30,31 @@ export function RecruitmentForm() {
 
   const rollNumber = rollFromInstituteEmail(details.email);
   const emailError = rollNumber || emailTouched ? recruitmentEmailError(details.email) : undefined;
+  const nameError = nameTouched ? recruitmentDetailsSchema.shape.name.safeParse(details.name).error?.issues[0].message : undefined;
+  const phoneError = phoneTouched ? recruitmentDetailsSchema.shape.phone.safeParse(details.phone).error?.issues[0].message : undefined;
+  const isTeamQuestion = questionIndex === teamQuestionIndex;
+  const lastQuestion = questionIndex === recruitmentQuestions.length - 1;
 
   useEffect(() => {
     if (moved.current) heading.current?.focus();
-  }, [step]);
+  }, [step, questionIndex]);
 
-  function goTo(next: number) {
+  function goTo(next: number, question = questionIndex) {
     setError("");
     moved.current = true;
     setStep(next);
+    setQuestionIndex(question);
+  }
+
+  function edit(next: number, question = 0) {
+    setEditing(true);
+    goTo(next, question);
+  }
+
+  function back() {
+    if (step === 2) goTo(1, recruitmentQuestions.length - 1);
+    else if (questionIndex > 0) goTo(1, questionIndex - 1);
+    else goTo(0);
   }
 
   function reportError(message: string) {
@@ -49,23 +69,30 @@ export function RecruitmentForm() {
       const result = recruitmentDetailsSchema.safeParse(details);
       if (!result.success) {
         setEmailTouched(true);
+        setNameTouched(true);
+        setPhoneTouched(true);
         reportError(result.error.issues[0].message);
         return;
       }
       setDetails(result.data);
-      goTo(1);
+      setEditing(false);
+      goTo(editing ? 2 : 1, 0);
       return;
     }
     if (step === 1) {
-      const result = recruitmentResponsesSchema.safeParse({ answers, teamRole });
-      if (!result.success) {
-        const issue = result.error.issues[0];
-        const index = issue.path[1];
-        reportError(typeof index === "number" ? `Check your answer to question ${index + 1}. ${issue.message}` : issue.message);
+      if (isTeamQuestion && !recruitmentTeamRoleSchema.safeParse(teamRole).success) {
+        reportError("Choose the role you would take in a team.");
         return;
       }
-      setAnswers(result.data.answers);
-      goTo(2);
+      const result = recruitmentAnswerSchema.safeParse(answers[questionIndex]);
+      if (!result.success) {
+        reportError(isTeamQuestion && !answers[questionIndex].trim() ? "Tell us why you chose that role." : result.error.issues[0].message);
+        return;
+      }
+      setAnswers(answers.map((answer, index) => index === questionIndex ? result.data : answer));
+      setEditing(false);
+      if (editing || lastQuestion) goTo(2);
+      else goTo(1, questionIndex + 1);
       return;
     }
 
@@ -100,18 +127,27 @@ export function RecruitmentForm() {
   return <div className={styles.application}>
     <ol className={styles.steps} aria-label="Application progress">
       {steps.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} data-complete={step > index}>
-        <span>{index + 1}</span> {label}
+        <span>{step > index ? <Check size={14} aria-hidden="true" /> : index + 1}</span> {label}
       </li>)}
     </ol>
     <form className={styles.panel} onSubmit={submit} noValidate>
-      <h2 ref={heading} tabIndex={-1}>{steps[step]}</h2>
+      {step === 1 && <div className={styles.questionProgress}>
+        <span>Question {questionIndex + 1} of {recruitmentQuestions.length}</span>
+        <progress aria-label="Question progress" value={questionIndex + 1} max={recruitmentQuestions.length} />
+      </div>}
+      <h2 id="recruitment-step-title" ref={heading} tabIndex={-1} className={step === 1 ? styles.questionTitle : undefined}>
+        {step === 1 ? recruitmentQuestions[questionIndex] : steps[step]}
+      </h2>
       {error && <p ref={errorBox} tabIndex={-1} className={styles.error} role="alert">{error}</p>}
       {step === 0 && <div className={styles.fields}>
-        <label className={styles.field}>
-          Full name
-          <input autoComplete="name" required maxLength={100} value={details.name}
+        <div className={styles.field}>
+          <label htmlFor="recruitment-name">Full name</label>
+          <input id="recruitment-name" autoComplete="name" required maxLength={100} value={details.name}
+            aria-invalid={nameError ? true : undefined} aria-describedby={nameError ? "recruitment-name-error" : undefined}
+            onBlur={() => setNameTouched(Boolean(details.name))}
             onChange={(event) => setDetails({ ...details, name: event.target.value })} />
-        </label>
+          {nameError && <small id="recruitment-name-error" className={styles.inlineError}>{nameError}</small>}
+        </div>
         <div className={styles.field}>
           <label htmlFor="recruitment-email">Institute email</label>
           <input id="recruitment-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
@@ -119,65 +155,61 @@ export function RecruitmentForm() {
             aria-invalid={emailError ? true : undefined} aria-describedby="recruitment-email-help"
             onBlur={() => setEmailTouched(Boolean(details.email.trim()))}
             onChange={(event) => setDetails({ ...details, email: event.target.value })} />
-          <small id="recruitment-email-help" aria-live="polite" className={emailError ? styles.inlineError : undefined}>
-            {emailError ?? "We’ll fill in your roll number from this address."}
+          <small id="recruitment-email-help" aria-live="polite" className={emailError ? styles.inlineError : styles.rollHint}>
+            {emailError ?? (rollNumber ? <><Check size={14} aria-hidden="true" /> Roll number <strong>{rollNumber}</strong></> : "Your roll number will appear here.")}
           </small>
+          {emailError && rollNumber && <small>Roll number <strong>{rollNumber}</strong></small>}
         </div>
-        <label className={styles.field}>
-          Roll number
-          <input readOnly value={rollNumber} placeholder="Filled from your email" />
-        </label>
-        <label className={styles.field}>
-          Section
-          <select required value={details.section} onChange={(event) => setDetails({ ...details, section: event.target.value })}>
-            <option value="" disabled>Choose your section</option>
-            {recruitmentSections.map((section) => <option key={section}>{section}</option>)}
-          </select>
-        </label>
-        <label className={styles.field}>
-          Mobile number
-          <input type="tel" autoComplete="tel" required maxLength={32} value={details.phone}
-            onChange={(event) => setDetails({ ...details, phone: event.target.value })} />
-        </label>
+        <div className={styles.contactFields}>
+          <div className={styles.field}>
+            <label htmlFor="recruitment-section">Section</label>
+            <select id="recruitment-section" required value={details.section} onChange={(event) => setDetails({ ...details, section: event.target.value })}>
+              <option value="" disabled>Choose your section</option>
+              {recruitmentSections.map((section) => <option key={section}>{section}</option>)}
+            </select>
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="recruitment-phone">Mobile number</label>
+            <input id="recruitment-phone" type="tel" autoComplete="tel" required maxLength={32} value={details.phone}
+              aria-invalid={phoneError ? true : undefined} aria-describedby={phoneError ? "recruitment-phone-error" : undefined}
+              onBlur={() => setPhoneTouched(Boolean(details.phone))}
+              onChange={(event) => setDetails({ ...details, phone: event.target.value })} />
+            {phoneError && <small id="recruitment-phone-error" className={styles.inlineError}>{phoneError}</small>}
+          </div>
+        </div>
         <fieldset className={styles.choices}>
           <legend>Preferred roles</legend>
           <p>Select one or more.</p>
-          {recruitmentRoles.map((role) => <label key={role}>
+          <div className={styles.roleOptions}>{recruitmentRoles.map((role) => <label key={role}>
             <input type="checkbox" checked={details.preferredRoles.includes(role)} onChange={(event) => setDetails({
               ...details,
               preferredRoles: event.target.checked ? [...details.preferredRoles, role] : details.preferredRoles.filter((item) => item !== role),
             })} />
             {role}
-          </label>)}
+          </label>)}</div>
         </fieldset>
       </div>}
-      {step === 1 && <div className={styles.questions}>
-        {recruitmentQuestions.map((question, index) => {
-          const id = `recruitment-answer-${index + 1}`;
-          const answer = <textarea id={id} required rows={5} maxLength={recruitmentAnswerLimit} value={answers[index]}
-            aria-describedby={index === 1 ? "recruitment-project-help" : undefined}
-            onChange={(event) => setAnswers(answers.map((value, position) => position === index ? event.target.value : value))} />;
-          return index === teamQuestionIndex
-            ? <fieldset className={styles.choices} key={question}>
-              <legend>{index + 1}. {question}</legend>
-              {recruitmentTeamRoles.map((role) => <label key={role}>
-                <input name="team-role" type="radio" required checked={teamRole === role} onChange={() => setTeamRole(role)} />
-                {role}
-              </label>)}
-              <div className={styles.field}><label htmlFor={id}>Why?</label>{answer}</div>
-            </fieldset>
-            : <div className={styles.field} key={question}>
-              <label htmlFor={id}>{index + 1}. {question}</label>
-              {index === 1 && <small id="recruitment-project-help">Coursework projects count. If you haven’t worked on a project or experiment yet, you can say so.</small>}
-              {answer}
-            </div>;
-        })}
+      {step === 1 && <div className={styles.fields} key={questionIndex}>
+        {isTeamQuestion && <fieldset className={styles.choices}>
+          <legend>Choose one role</legend>
+          <div className={styles.teamOptions}>{recruitmentTeamRoles.map((role) => <label key={role}>
+            <input name="team-role" type="radio" required checked={teamRole === role} onChange={() => setTeamRole(role)} />
+            {role}
+          </label>)}</div>
+        </fieldset>}
+        <div className={styles.field}>
+          <label htmlFor="recruitment-answer">{isTeamQuestion ? "Why did you choose this role?" : "Your answer"}</label>
+          {questionIndex === 1 && <small id="recruitment-project-help">Coursework projects count. If you haven’t worked on a project or experiment yet, you can say so.</small>}
+          <textarea id="recruitment-answer" required rows={6} maxLength={recruitmentAnswerLimit} value={answers[questionIndex]}
+            aria-describedby={questionIndex === 1 ? "recruitment-project-help" : undefined}
+            onChange={(event) => setAnswers(answers.map((value, position) => position === questionIndex ? event.target.value : value))} />
+        </div>
       </div>}
       {step === 2 && <div className={styles.review}>
         <section>
           <div className={styles.reviewHeading}>
             <h3>Your details</h3>
-            <button type="button" className={styles.textButton} disabled={busy} onClick={() => goTo(0)}>Edit details</button>
+            <button type="button" className={styles.textButton} disabled={busy} onClick={() => edit(0)}>Edit details</button>
           </div>
           <dl className={styles.summary}>
             {[
@@ -189,22 +221,24 @@ export function RecruitmentForm() {
         <section>
           <div className={styles.reviewHeading}>
             <h3>Your responses</h3>
-            <button type="button" className={styles.textButton} disabled={busy} onClick={() => goTo(1)}>Edit responses</button>
           </div>
           <ol className={styles.reviewAnswers}>
             {recruitmentQuestions.map((question, index) => <li key={question}>
               <h4>{question}</h4>
               {index === teamQuestionIndex && <p>{teamRole}</p>}
               <p>{answers[index]}</p>
+              <button type="button" className={styles.textButton} disabled={busy} onClick={() => edit(1, index)}>Edit answer {index + 1}</button>
             </li>)}
           </ol>
         </section>
         <p className={styles.privacy}>ECES organizers will use your details to review your application and contact you about recruitment.</p>
       </div>}
       <div className={styles.actions}>
-        {step > 0 && <button type="button" className={styles.secondary} disabled={busy} onClick={() => goTo(step - 1)}>Back</button>}
+        {step > 0 && !editing && <button type="button" className={styles.secondary} disabled={busy} onClick={back}><ArrowLeft size={16} aria-hidden="true" />Back</button>}
         <button type="submit" className={styles.primary} disabled={busy}>
-          {step < 2 ? "Continue" : busy ? "Submitting…" : "Submit application"}<ArrowRight size={18} aria-hidden="true" />
+          {editing ? "Save changes" : step === 0 ? "Start questions" : step === 1
+            ? (lastQuestion ? "Review application" : "Next question") : busy ? "Submitting…" : "Submit application"}
+          <ArrowRight size={18} aria-hidden="true" />
         </button>
       </div>
     </form>

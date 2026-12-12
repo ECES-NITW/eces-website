@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Camera } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Camera, Radio } from "lucide-react";
 import { AboutSection } from "@/components/about-section";
 import DecryptedText from "@/components/react-bits/decrypted-text";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
@@ -138,9 +138,13 @@ export default async function Home() {
   })]);
   const events = pickEvents(eventRecords);
   return <main>
-    {recruitment && isRecruitmentOpen(recruitment) && <aside className={styles.recruitmentBanner} aria-label="First-year recruitment">
-      <p>First-year recruitment is open</p>
-      <a href="/recruitment">Apply to ECES <ArrowUpRight size={16} aria-hidden="true" /></a>
+    {recruitment && isRecruitmentOpen(recruitment) && <aside className={styles.recruitmentBanner} aria-labelledby="home-recruitment-title">
+      <div className={styles.recruitmentIcon}><Radio size={24} strokeWidth={1.6} aria-hidden="true" /></div>
+      <div className={styles.recruitmentCopy}>
+        <h2 id="home-recruitment-title">Join ECES</h2>
+        <p>Applications are open for first-year ECE students.</p>
+      </div>
+      <a href="/recruitment">Apply to ECES <ArrowUpRight size={17} aria-hidden="true" /></a>
     </aside>}
     <section className="new-hero">
       <div className="hero-scene"><SignalSculpture /></div>

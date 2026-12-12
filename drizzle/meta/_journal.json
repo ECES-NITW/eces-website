@@ -43,6 +43,13 @@
       "when": 1797078146162,
       "tag": "0005_heavy_tempest",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797078845437,
+      "tag": "0006_open_first_year_recruitment",
+      "breakpoints": true
     }
   ]
 }

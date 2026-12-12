@@ -55,6 +55,6 @@ The organizer sign-in uses the production hostname. Branch previews exclude prod
 
 ## First-year recruitment
 
-Share `/recruitment` with applicants. The form starts closed. In `/admin/recruitment`, organizers can open or close applications and set an optional deadline in India Standard Time. The homepage banner appears while applications are open.
+Share `/recruitment` with applicants. The 2026 launch migration opens applications. In `/admin/recruitment`, organizers can close or reopen applications and set an optional deadline in India Standard Time. The homepage announcement appears while applications are open.
 
 After closing, choose **Download CSV**. To review in Google Sheets, use **File → Import**, select **Comma** as the separator and clear **Convert text to numbers, dates, and formulas** so phone numbers stay as entered.
