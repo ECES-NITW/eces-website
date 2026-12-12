@@ -7,6 +7,8 @@ import { SignalSculpture } from "@/components/signal-sculpture";
 import { describeEventWhen } from "@/lib/event-format";
 import { listEvents, type EventRecord } from "@/lib/events";
 import { plannedRoadmapSections } from "@/lib/roadmap-sections";
+import { getRecruitmentSettings } from "@/lib/recruitment";
+import { isRecruitmentOpen } from "@/lib/recruitment-format";
 import { roadmapTracks } from "@/lib/roadmaps";
 import { getSection, siteSections, type SiteSectionId } from "@/lib/site-sections";
 import { teamGroups } from "@/lib/team";
@@ -130,8 +132,16 @@ const roadmapRows = [
 ];
 
 export default async function Home() {
-  const events = pickEvents(await loadEvents());
+  const [eventRecords, recruitment] = await Promise.all([loadEvents(), getRecruitmentSettings().catch((error) => {
+    console.error("Could not load recruitment settings", error);
+    return null;
+  })]);
+  const events = pickEvents(eventRecords);
   return <main>
+    {recruitment && isRecruitmentOpen(recruitment) && <aside className={styles.recruitmentBanner} aria-label="First-year recruitment">
+      <p>First-year recruitment is open</p>
+      <a href="/recruitment">Apply to ECES <ArrowUpRight size={16} aria-hidden="true" /></a>
+    </aside>}
     <section className="new-hero">
       <div className="hero-scene"><SignalSculpture /></div>
       <div className="hero-copy-new">

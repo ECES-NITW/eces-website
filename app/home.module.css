@@ -103,3 +103,30 @@ section.whatsOn { padding-block: 120px 110px; }
   .trackRow svg { grid-column: 2; grid-row: 1 / 4; }
   .about { padding: 90px 0; }
 }
+.recruitmentBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  width: min(1380px, calc(100% - 36px));
+  margin-inline: auto;
+  padding: 9px 16px;
+  background: #0c213b;
+  border-bottom: 1px solid #467599;
+  color: var(--ice);
+  font-weight: 600;
+}
+
+.recruitmentBanner p { margin: 0; }
+.recruitmentBanner a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+
+.recruitmentBanner a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
