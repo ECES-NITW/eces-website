@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { getRecruitmentSettings } from "@/lib/recruitment";
-import { isRecruitmentOpen, recruitmentApplicationSchema, recruitmentCohort, rollFromInstituteEmail } from "@/lib/recruitment-format";
+import { isRecruitmentOpen, recruitmentApplicationSchema, recruitmentCohort, rollFromInstituteEmail, sectionFromRecruitmentRoll } from "@/lib/recruitment-format";
 
 const maxBodyBytes = 180_000;
 const closedMessage = "Applications are closed.";
@@ -13,8 +13,10 @@ export async function POST(request: Request) {
     return Response.json({ error: parsed.error.issues[0].message }, { status: 400 });
   }
 
-  const { email, name, section, phone, preferredRoles, teamRole, answers } = parsed.data;
+  const { email, name, section: suppliedSection, phone, preferredRoles, teamRole, answers } = parsed.data;
   const rollNumber = rollFromInstituteEmail(email);
+  const section = sectionFromRecruitmentRoll(rollNumber) ?? suppliedSection;
+  if (!section) return Response.json({ error: "Choose your section." }, { status: 400 });
 
   try {
     const db = env.DB;

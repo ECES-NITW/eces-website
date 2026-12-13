@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   recruitmentAnswerLimit, recruitmentAnswerSchema, recruitmentDetailsSchema, recruitmentEmailError,
   recruitmentQuestions, recruitmentRoles, recruitmentSections,
-  recruitmentTeamRoles, recruitmentTeamRoleSchema, rollFromInstituteEmail, teamQuestionIndex,
+  recruitmentTeamRoles, recruitmentTeamRoleSchema, rollFromInstituteEmail, sectionFromRecruitmentRoll, teamQuestionIndex,
 } from "@/lib/recruitment-format";
 import styles from "./recruitment.module.css";
 
@@ -29,6 +29,8 @@ export function RecruitmentForm() {
   const moved = useRef(false);
 
   const rollNumber = rollFromInstituteEmail(details.email);
+  const inferredSection = sectionFromRecruitmentRoll(rollNumber);
+  const section = inferredSection ?? details.section;
   const emailError = rollNumber || emailTouched ? recruitmentEmailError(details.email) : undefined;
   const nameError = nameTouched ? recruitmentDetailsSchema.shape.name.safeParse(details.name).error?.issues[0].message : undefined;
   const phoneError = phoneTouched ? recruitmentDetailsSchema.shape.phone.safeParse(details.phone).error?.issues[0].message : undefined;
@@ -74,7 +76,11 @@ export function RecruitmentForm() {
         reportError(result.error.issues[0].message);
         return;
       }
-      setDetails(result.data);
+      if (!section) {
+        reportError("Choose your section.");
+        return;
+      }
+      setDetails({ ...result.data, section: result.data.section ?? "" });
       setEditing(false);
       goTo(editing ? 2 : 1, 0);
       return;
@@ -154,7 +160,7 @@ export function RecruitmentForm() {
             required maxLength={254} value={details.email} placeholder="you@student.nitw.ac.in"
             aria-invalid={emailError ? true : undefined} aria-describedby="recruitment-email-help"
             onBlur={() => setEmailTouched(Boolean(details.email.trim()))}
-            onChange={(event) => setDetails({ ...details, email: event.target.value })} />
+            onChange={(event) => setDetails({ ...details, email: event.target.value, section: "" })} />
           <small id="recruitment-email-help" aria-live="polite" className={emailError ? styles.inlineError : styles.rollHint}>
             {emailError ?? (rollNumber ? <><Check size={14} aria-hidden="true" /> Roll number <strong>{rollNumber}</strong></> : "Your roll number will appear here.")}
           </small>
@@ -163,10 +169,12 @@ export function RecruitmentForm() {
         <div className={styles.contactFields}>
           <div className={styles.field}>
             <label htmlFor="recruitment-section">Section</label>
-            <select id="recruitment-section" required value={details.section} onChange={(event) => setDetails({ ...details, section: event.target.value })}>
+            {!rollNumber || emailError || inferredSection
+              ? <input id="recruitment-section" readOnly value={inferredSection && !emailError ? inferredSection : ""} placeholder="Filled from your email" />
+              : <select id="recruitment-section" required value={details.section} onChange={(event) => setDetails({ ...details, section: event.target.value })}>
               <option value="" disabled>Choose your section</option>
               {recruitmentSections.map((section) => <option key={section}>{section}</option>)}
-            </select>
+            </select>}
           </div>
           <div className={styles.field}>
             <label htmlFor="recruitment-phone">Mobile number</label>
@@ -214,7 +222,7 @@ export function RecruitmentForm() {
           <dl className={styles.summary}>
             {[
               ["Full name", details.name], ["Institute email", details.email], ["Roll number", rollNumber],
-              ["Section", details.section], ["Mobile number", details.phone], ["Preferred roles", details.preferredRoles.join(", ")],
+              ["Section", section], ["Mobile number", details.phone], ["Preferred roles", details.preferredRoles.join(", ")],
             ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
         </section>

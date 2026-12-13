@@ -25,6 +25,15 @@ export function rollFromInstituteEmail(value: string) {
     .exec(value.trim())?.[1].toUpperCase() ?? "";
 }
 
+export function sectionFromRecruitmentRoll(rollNumber: string) {
+  switch (rollNumber.slice(5, 7)) {
+    case "0A": return "A";
+    case "0B": return "B";
+    case "1A": return "VLSI";
+    default: return undefined;
+  }
+}
+
 export function recruitmentEmailError(value: string) {
   const rollNumber = rollFromInstituteEmail(value);
   if (!rollNumber || value.trim().length > 254) {
@@ -46,7 +55,7 @@ export const recruitmentDetailsSchema = z.object({
     const message = recruitmentEmailError(value);
     if (message) context.addIssue({ code: "custom", message });
   }),
-  section: z.enum(recruitmentSections, { message: "Choose your section." }),
+  section: z.enum(recruitmentSections).or(z.literal("")).optional(),
   phone: z.string().trim().max(32, "Enter a valid mobile number.").refine((value) => {
     return value.replace(/\D/g, "").length >= 10;
   }, "Your mobile number must have at least 10 digits.")
