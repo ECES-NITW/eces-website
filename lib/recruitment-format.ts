@@ -56,10 +56,7 @@ export const recruitmentDetailsSchema = z.object({
     if (message) context.addIssue({ code: "custom", message });
   }),
   section: z.enum(recruitmentSections).or(z.literal("")).optional(),
-  phone: z.string().trim().max(32, "Enter a valid mobile number.").refine((value) => {
-    return value.replace(/\D/g, "").length >= 10;
-  }, "Your mobile number must have at least 10 digits.")
-    .refine((value) => /^\+?[\d(][\d() -]*$/.test(value), "Enter a valid mobile number."),
+  phone: z.string().trim().regex(/^\d{10}$/, "Enter a mobile number with exactly 10 digits."),
   preferredRoles: z.array(z.enum(recruitmentRoles)).min(1, "Choose at least one preferred role.")
     .max(recruitmentRoles.length).transform((roles) => recruitmentRoles.filter((role) => roles.includes(role))),
 });
