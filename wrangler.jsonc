@@ -9,7 +9,8 @@
   "preview_urls": true,
   "keep_vars": true,
   "vars": {
-    "ORGANIZER_ORIGIN": "https://www.ecesnitw.in"
+    "ORGANIZER_ORIGIN": "https://www.ecesnitw.in",
+    "RECRUITMENT_ORIGIN": "https://www.ecesnitw.in"
   },
   "ratelimits": [
     {

@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- Plain links are required by the current Vinext build. */
 import type { Metadata } from "next";
-import { getRecruitmentSettings } from "@/lib/recruitment";
+import { headers } from "next/headers";
+import { getRecruitmentAuthConfig, getRecruitmentSession } from "@/lib/recruitment-auth";
+import { getRecruitmentSettings, hasRecruitmentApplication } from "@/lib/recruitment";
 import { formatRecruitmentTime, isRecruitmentOpen } from "@/lib/recruitment-format";
 import { RecruitmentForm } from "./recruitment-form";
 import styles from "./recruitment.module.css";
@@ -18,6 +20,12 @@ export default async function RecruitmentPage() {
     return null;
   });
   const open = settings && isRecruitmentOpen(settings);
+  const config = open ? getRecruitmentAuthConfig() : null;
+  const applicant = config ? await getRecruitmentSession(config, await headers()) : null;
+  const alreadySubmitted = applicant ? await hasRecruitmentApplication(applicant.rollNumber).catch((error) => {
+    console.error("Recruitment application status failed to load", error);
+    return null;
+  }) : false;
 
   return <main className={styles.page}>
     <header className={styles.intro}>
@@ -29,7 +37,14 @@ export default async function RecruitmentPage() {
         </p>}
       </>}
     </header>
-    {open ? <RecruitmentForm /> : <section className={styles.panel}>
+    {open && config && alreadySubmitted !== null ? <RecruitmentForm
+      clientId={config.clientId} hostedDomain={config.hostedDomain}
+      initialApplicant={applicant ? { ...applicant, alreadySubmitted } : null}
+    /> : open ? <section className={styles.panel}>
+      <h2>Applications are temporarily unavailable</h2>
+      <p>Refresh the page and try again in a moment.</p>
+      <a className={styles.returnLink} href="/">Back to home</a>
+    </section> : <section className={styles.panel}>
       <h2>{settings ? "Applications are closed" : "Applications are temporarily unavailable"}</h2>
       <p>{settings ? "Thanks for your interest in the ECE Society." : "Please refresh the page and try again in a moment."}</p>
       <a className={styles.returnLink} href="/">Back to home</a>

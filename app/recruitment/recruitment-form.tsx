@@ -2,24 +2,31 @@
 
 /* eslint-disable @next/next/no-html-link-for-pages -- Plain links are required by the current Vinext build. */
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  recruitmentAnswerLimit, recruitmentAnswerSchema, recruitmentDetailsSchema, recruitmentEmailError,
+  recruitmentAnswerLimit, recruitmentAnswerSchema, recruitmentDetailsSchema,
   recruitmentQuestions, recruitmentRoles, recruitmentSections,
-  recruitmentTeamRoles, recruitmentTeamRoleSchema, rollFromInstituteEmail, sectionFromRecruitmentRoll, teamQuestionIndex,
+  recruitmentTeamRoles, recruitmentTeamRoleSchema, sectionFromRecruitmentRoll, teamQuestionIndex,
+  type RecruitmentApplicant,
 } from "@/lib/recruitment-format";
+import { GoogleSignInButton } from "./google-sign-in";
 import styles from "./recruitment.module.css";
 
 const steps = ["Your details", "Your responses", "Review and submit"];
 
-export function RecruitmentForm() {
+export function RecruitmentForm({ clientId, hostedDomain, initialApplicant }: {
+  clientId: string;
+  hostedDomain: string;
+  initialApplicant: RecruitmentApplicant | null;
+}) {
+  const [applicant, setApplicant] = useState(initialApplicant);
+  const [signInAgain, setSignInAgain] = useState("");
   const [step, setStep] = useState(0);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [editing, setEditing] = useState(false);
-  const [details, setDetails] = useState({ name: "", email: "", section: "", phone: "", preferredRoles: [] as string[] });
+  const [details, setDetails] = useState({ name: "", section: "", phone: "", preferredRoles: [] as string[] });
   const [answers, setAnswers] = useState<string[]>(() => recruitmentQuestions.map(() => ""));
   const [teamRole, setTeamRole] = useState("");
-  const [emailTouched, setEmailTouched] = useState(false);
   const [nameTouched, setNameTouched] = useState(false);
   const [phoneTouched, setPhoneTouched] = useState(false);
   const [error, setError] = useState("");
@@ -28,16 +35,9 @@ export function RecruitmentForm() {
   const errorBox = useRef<HTMLParagraphElement>(null);
   const moved = useRef(false);
 
-  const rollNumber = rollFromInstituteEmail(details.email);
+  const rollNumber = applicant?.rollNumber ?? "";
   const inferredSection = sectionFromRecruitmentRoll(rollNumber);
   const section = inferredSection ?? details.section;
-  const emailError = rollNumber || emailTouched ? recruitmentEmailError(details.email) : undefined;
-  const instituteDomain = "@student.nitw.ac.in";
-  const [username, ...domainParts] = details.email.trim().toLowerCase().split("@");
-  const typedDomain = domainParts.length ? `@${domainParts.join("@")}` : "";
-  const previewEmail = `${username}${instituteDomain}`;
-  const previewSection = instituteDomain.startsWith(typedDomain) && !recruitmentEmailError(previewEmail)
-    ? sectionFromRecruitmentRoll(rollFromInstituteEmail(previewEmail)) : undefined;
   const nameError = nameTouched ? recruitmentDetailsSchema.shape.name.safeParse(details.name).error?.issues[0].message : undefined;
   const phoneError = phoneTouched ? recruitmentDetailsSchema.shape.phone.safeParse(details.phone).error?.issues[0].message : undefined;
   const isTeamQuestion = questionIndex === teamQuestionIndex;
@@ -45,7 +45,13 @@ export function RecruitmentForm() {
 
   useEffect(() => {
     if (moved.current) heading.current?.focus();
-  }, [step, questionIndex]);
+  }, [step, questionIndex, applicant, signInAgain]);
+
+  const onVerified = useCallback((verifiedApplicant: RecruitmentApplicant) => {
+    moved.current = true;
+    setApplicant(verifiedApplicant);
+    setSignInAgain("");
+  }, []);
 
   function goTo(next: number, question = questionIndex) {
     setError("");
@@ -72,11 +78,10 @@ export function RecruitmentForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !applicant) return;
     if (step === 0) {
       const result = recruitmentDetailsSchema.safeParse(details);
       if (!result.success) {
-        setEmailTouched(true);
         setNameTouched(true);
         setPhoneTouched(true);
         reportError(result.error.issues[0].message);
@@ -114,9 +119,19 @@ export function RecruitmentForm() {
       const response = await fetch("/api/recruitment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...details, answers, teamRole }),
+        body: JSON.stringify({ ...details, answers, teamRole, rollNumber }),
       });
-      const result = await response.json() as { ok?: boolean; error?: string };
+      const result = await response.json() as { ok?: boolean; alreadySubmitted?: boolean; error?: string };
+      if (response.status === 401) {
+        moved.current = true;
+        setSignInAgain(result.error ?? "Sign in again to continue your application.");
+        return;
+      }
+      if (response.status === 409 && result.alreadySubmitted) {
+        moved.current = true;
+        setApplicant({ ...applicant, alreadySubmitted: true });
+        return;
+      }
       if (!response.ok || result.ok !== true) {
         reportError(result.error ?? "We couldn’t save your application. Please try again.");
         return;
@@ -128,6 +143,20 @@ export function RecruitmentForm() {
       setBusy(false);
     }
   }
+
+  if (!applicant || signInAgain) return <section className={styles.panel}>
+    <h2 ref={heading} tabIndex={-1}>{signInAgain ? "Sign in again" : "Verify your institute account"}</h2>
+    <p>{signInAgain || "Use your NITW student Google account to start your application."}</p>
+    {signInAgain && <p>Your answers will be here when you return.</p>}
+    <GoogleSignInButton clientId={clientId} hostedDomain={hostedDomain} rollNumber={applicant?.rollNumber} onVerified={onVerified} />
+  </section>;
+
+  if (applicant.alreadySubmitted) return <section className={styles.panel}>
+    <Check className={styles.confirmationIcon} size={30} aria-hidden="true" />
+    <h2 ref={heading} tabIndex={-1}>Application already submitted</h2>
+    <p>Keep an eye on your institute email for recruitment updates.</p>
+    <a className={styles.returnLink} href="/">Back to home</a>
+  </section>;
 
   if (step === 3) return <section className={styles.panel}>
     <Check className={styles.confirmationIcon} size={30} aria-hidden="true" />
@@ -153,6 +182,24 @@ export function RecruitmentForm() {
       {error && <p ref={errorBox} tabIndex={-1} className={styles.error} role="alert">{error}</p>}
       {step === 0 && <div className={styles.fields}>
         <div className={styles.field}>
+          <label htmlFor="recruitment-email">Institute email</label>
+          <input id="recruitment-email" type="email" readOnly value={applicant.email} />
+        </div>
+        <div className={styles.contactFields}>
+          <div className={styles.field}>
+            <label htmlFor="recruitment-roll">Roll number</label>
+            <input id="recruitment-roll" readOnly value={rollNumber} />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="recruitment-section">Section</label>
+            {inferredSection ? <input id="recruitment-section" readOnly value={inferredSection} />
+              : <select id="recruitment-section" required value={details.section} onChange={(event) => setDetails({ ...details, section: event.target.value })}>
+                <option value="" disabled>Choose your section</option>
+                {recruitmentSections.map((section) => <option key={section}>{section}</option>)}
+              </select>}
+          </div>
+        </div>
+        <div className={styles.field}>
           <label htmlFor="recruitment-name">Full name</label>
           <input id="recruitment-name" autoComplete="name" required maxLength={100} value={details.name}
             aria-invalid={nameError ? true : undefined} aria-describedby={nameError ? "recruitment-name-error" : undefined}
@@ -161,38 +208,15 @@ export function RecruitmentForm() {
           {nameError && <small id="recruitment-name-error" className={styles.inlineError}>{nameError}</small>}
         </div>
         <div className={styles.field}>
-          <label htmlFor="recruitment-email">Institute email</label>
-          <input id="recruitment-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
-            required maxLength={254} value={details.email} placeholder="you@student.nitw.ac.in"
-            aria-invalid={emailError ? true : undefined} aria-describedby={emailError || rollNumber ? "recruitment-email-help" : undefined}
-            onBlur={() => setEmailTouched(Boolean(details.email.trim()))}
-            onChange={(event) => setDetails({ ...details, email: event.target.value, section: "" })} />
-          <small id="recruitment-email-help" aria-live="polite" className={emailError ? styles.inlineError : styles.rollHint}>
-            {emailError ?? (rollNumber ? <><Check size={14} aria-hidden="true" /> Roll number <strong>{rollNumber}</strong></> : null)}
-          </small>
-          {emailError && rollNumber && <small>Roll number <strong>{rollNumber}</strong></small>}
-        </div>
-        <div className={styles.contactFields}>
-          <div className={styles.field}>
-            <label htmlFor="recruitment-section">Section</label>
-            {!rollNumber || emailError || inferredSection
-              ? <input id="recruitment-section" readOnly value={emailError ? "" : previewSection ?? ""} />
-              : <select id="recruitment-section" required value={details.section} onChange={(event) => setDetails({ ...details, section: event.target.value })}>
-              <option value="" disabled>Choose your section</option>
-              {recruitmentSections.map((section) => <option key={section}>{section}</option>)}
-            </select>}
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="recruitment-phone">Mobile number</label>
-            <input id="recruitment-phone" type="tel" autoComplete="tel" required maxLength={32} value={details.phone}
-              aria-invalid={phoneError ? true : undefined} aria-describedby={phoneError ? "recruitment-phone-error" : undefined}
-              onBlur={() => setPhoneTouched(Boolean(details.phone))}
-              onChange={(event) => setDetails({ ...details, phone: event.target.value })} />
-            {phoneError && <small id="recruitment-phone-error" className={styles.inlineError}>{phoneError}</small>}
-          </div>
+          <label htmlFor="recruitment-phone">Mobile number</label>
+          <input id="recruitment-phone" type="tel" autoComplete="tel" required maxLength={32} value={details.phone}
+            aria-invalid={phoneError ? true : undefined} aria-describedby={phoneError ? "recruitment-phone-error" : undefined}
+            onBlur={() => setPhoneTouched(Boolean(details.phone))}
+            onChange={(event) => setDetails({ ...details, phone: event.target.value })} />
+          {phoneError && <small id="recruitment-phone-error" className={styles.inlineError}>{phoneError}</small>}
         </div>
         <fieldset className={styles.choices}>
-          <legend>Preferred roles</legend>
+          <legend>Preferred domains</legend>
           <p>Select one or more.</p>
           <div className={styles.roleOptions}>{recruitmentRoles.map((role) => <label key={role}>
             <input type="checkbox" checked={details.preferredRoles.includes(role)} onChange={(event) => setDetails({
@@ -227,8 +251,8 @@ export function RecruitmentForm() {
           </div>
           <dl className={styles.summary}>
             {[
-              ["Full name", details.name], ["Institute email", details.email], ["Roll number", rollNumber],
-              ["Section", section], ["Mobile number", details.phone], ["Preferred roles", details.preferredRoles.join(", ")],
+              ["Full name", details.name], ["Institute email", applicant.email], ["Roll number", rollNumber],
+              ["Section", section], ["Mobile number", details.phone], ["Preferred domains", details.preferredRoles.join(", ")],
             ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
         </section>
