@@ -32,6 +32,12 @@ export function RecruitmentForm() {
   const inferredSection = sectionFromRecruitmentRoll(rollNumber);
   const section = inferredSection ?? details.section;
   const emailError = rollNumber || emailTouched ? recruitmentEmailError(details.email) : undefined;
+  const instituteDomain = "@student.nitw.ac.in";
+  const [username, ...domainParts] = details.email.trim().toLowerCase().split("@");
+  const typedDomain = domainParts.length ? `@${domainParts.join("@")}` : "";
+  const previewEmail = `${username}${instituteDomain}`;
+  const previewSection = instituteDomain.startsWith(typedDomain) && !recruitmentEmailError(previewEmail)
+    ? sectionFromRecruitmentRoll(rollFromInstituteEmail(previewEmail)) : undefined;
   const nameError = nameTouched ? recruitmentDetailsSchema.shape.name.safeParse(details.name).error?.issues[0].message : undefined;
   const phoneError = phoneTouched ? recruitmentDetailsSchema.shape.phone.safeParse(details.phone).error?.issues[0].message : undefined;
   const isTeamQuestion = questionIndex === teamQuestionIndex;
@@ -158,11 +164,11 @@ export function RecruitmentForm() {
           <label htmlFor="recruitment-email">Institute email</label>
           <input id="recruitment-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
             required maxLength={254} value={details.email} placeholder="you@student.nitw.ac.in"
-            aria-invalid={emailError ? true : undefined} aria-describedby="recruitment-email-help"
+            aria-invalid={emailError ? true : undefined} aria-describedby={emailError || rollNumber ? "recruitment-email-help" : undefined}
             onBlur={() => setEmailTouched(Boolean(details.email.trim()))}
             onChange={(event) => setDetails({ ...details, email: event.target.value, section: "" })} />
           <small id="recruitment-email-help" aria-live="polite" className={emailError ? styles.inlineError : styles.rollHint}>
-            {emailError ?? (rollNumber ? <><Check size={14} aria-hidden="true" /> Roll number <strong>{rollNumber}</strong></> : "Your roll number will appear here.")}
+            {emailError ?? (rollNumber ? <><Check size={14} aria-hidden="true" /> Roll number <strong>{rollNumber}</strong></> : null)}
           </small>
           {emailError && rollNumber && <small>Roll number <strong>{rollNumber}</strong></small>}
         </div>
@@ -170,7 +176,7 @@ export function RecruitmentForm() {
           <div className={styles.field}>
             <label htmlFor="recruitment-section">Section</label>
             {!rollNumber || emailError || inferredSection
-              ? <input id="recruitment-section" readOnly value={inferredSection && !emailError ? inferredSection : ""} placeholder="Filled from your email" />
+              ? <input id="recruitment-section" readOnly value={emailError ? "" : previewSection ?? ""} />
               : <select id="recruitment-section" required value={details.section} onChange={(event) => setDetails({ ...details, section: event.target.value })}>
               <option value="" disabled>Choose your section</option>
               {recruitmentSections.map((section) => <option key={section}>{section}</option>)}
