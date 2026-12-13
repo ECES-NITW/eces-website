@@ -181,7 +181,7 @@ export function RecruitmentForm({ signInError, initialApplicant }: {
 
   if (!applicant || signInAgain) return <section className={styles.panel}>
     <h2 ref={heading} tabIndex={-1}>{signInAgain ? "Sign in again" : "Verify your institute account"}</h2>
-    <p>{signInAgain || "Use your NITW student Google account to start your application."}</p>
+    <p>{signInAgain || "Use your NITW student email to apply"}</p>
     {signInError && <p className={styles.signInError} role="alert">{signInError}</p>}
     <form className={styles.googleSignIn} action="/api/recruitment/sign-in" method="post" onSubmit={keepDraftForSignIn}>
       {signInAgain && <input type="hidden" name="rollNumber" value={rollNumber} />}
