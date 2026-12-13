@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getRecruitmentAuthConfig, getRecruitmentSession } from "@/lib/recruitment-auth";
 import { getRecruitmentSettings, hasRecruitmentApplication } from "@/lib/recruitment";
-import { formatRecruitmentTime, isRecruitmentOpen } from "@/lib/recruitment-format";
+import { formatRecruitmentTime, isRecruitmentOpen, recruitmentSignInErrors, type RecruitmentSignInError } from "@/lib/recruitment-format";
 import { RecruitmentForm } from "./recruitment-form";
 import styles from "./recruitment.module.css";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function RecruitmentPage() {
+export default async function RecruitmentPage({ searchParams }: { searchParams: Promise<{ signIn?: string | string[] }> }) {
   const settings = await getRecruitmentSettings().catch((error) => {
     console.error("Recruitment settings failed to load", error);
     return null;
@@ -26,6 +26,9 @@ export default async function RecruitmentPage() {
     console.error("Recruitment application status failed to load", error);
     return null;
   }) : false;
+  const { signIn } = await searchParams;
+  const signInError = typeof signIn === "string" && Object.hasOwn(recruitmentSignInErrors, signIn)
+    ? recruitmentSignInErrors[signIn as RecruitmentSignInError] : undefined;
 
   return <main className={styles.page}>
     <header className={styles.intro}>
@@ -38,7 +41,7 @@ export default async function RecruitmentPage() {
       </>}
     </header>
     {open && config && alreadySubmitted !== null ? <RecruitmentForm
-      clientId={config.clientId} hostedDomain={config.hostedDomain}
+      signInError={signInError}
       initialApplicant={applicant ? { ...applicant, alreadySubmitted } : null}
     /> : open ? <section className={styles.panel}>
       <h2>Applications are temporarily unavailable</h2>

@@ -21,6 +21,17 @@ export const teamQuestionIndex = 2;
 export const recruitmentAnswerLimit = 4000;
 export const recruitmentStudentDomain = "student.nitw.ac.in";
 
+export const recruitmentSignInErrors = {
+  cancelled: "Google sign-in was cancelled. Try again when you’re ready.",
+  expired: "This sign-in has expired. Please start it again.",
+  account: "Choose your NITW student Google account and try again.",
+  ineligible: "Recruitment is only open to first-year ECE students with an eligible institute email.",
+  differentAccount: "Sign in with the same institute account to keep your answers.",
+  unavailable: "We couldn’t complete Google sign-in. Please try again.",
+};
+
+export type RecruitmentSignInError = keyof typeof recruitmentSignInErrors;
+
 export type RecruitmentApplicant = {
   email: string;
   rollNumber: string;

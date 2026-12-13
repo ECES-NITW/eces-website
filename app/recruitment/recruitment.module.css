@@ -93,7 +93,22 @@
 .field input[aria-invalid="true"] { border-color: #ffaaa8; }
 .field .inlineError { color: #ffb8b6; }
 .googleSignIn { margin-top: 18px; }
-.googleSignIn p { margin: 0 0 14px; }
+.googleButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #747775;
+  border-radius: 5px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 14px/1.4 Arial, sans-serif;
+  cursor: pointer;
+}
+.googleButton:hover { background: #f8faff; }
+.panel > .signInHelp { margin-top: 12px; font-size: .875rem; }
+.panel > .signInError { margin-top: 12px; color: #ffb8b6; }
 
 .choices { min-width: 0; padding: 0; border: 0; margin: 0; }
 .choices legend { padding: 0; font-weight: 600; margin-bottom: 5px; }

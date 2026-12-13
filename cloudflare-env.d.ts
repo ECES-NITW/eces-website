@@ -6,6 +6,7 @@ declare namespace Cloudflare {
     ORGANIZER_RATE_LIMIT?: RateLimit;
     RECRUITMENT_ORIGIN?: string;
     RECRUITMENT_GOOGLE_CLIENT_ID?: string;
+    RECRUITMENT_GOOGLE_CLIENT_SECRET?: string;
     RECRUITMENT_GOOGLE_HOSTED_DOMAIN?: string;
     RECRUITMENT_COOKIE_KEY?: string;
   }

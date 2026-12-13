@@ -2,21 +2,21 @@
 
 /* eslint-disable @next/next/no-html-link-for-pages -- Plain links are required by the current Vinext build. */
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
-  recruitmentAnswerLimit, recruitmentAnswerSchema, recruitmentDetailsSchema,
+  recruitmentAnswerLimit, recruitmentAnswerSchema, recruitmentApplicationSchema, recruitmentDetailsSchema,
   recruitmentQuestions, recruitmentRoles, recruitmentSections,
   recruitmentTeamRoles, recruitmentTeamRoleSchema, sectionFromRecruitmentRoll, teamQuestionIndex,
   type RecruitmentApplicant,
 } from "@/lib/recruitment-format";
-import { GoogleSignInButton } from "./google-sign-in";
 import styles from "./recruitment.module.css";
 
 const steps = ["Your details", "Your responses", "Review and submit"];
+const reauthenticationDraftKey = "eces-recruitment-reauthentication";
+const reauthenticationDraftLifetime = 30 * 60 * 1000;
 
-export function RecruitmentForm({ clientId, hostedDomain, initialApplicant }: {
-  clientId: string;
-  hostedDomain: string;
+export function RecruitmentForm({ signInError, initialApplicant }: {
+  signInError?: string;
   initialApplicant: RecruitmentApplicant | null;
 }) {
   const [applicant, setApplicant] = useState(initialApplicant);
@@ -47,11 +47,33 @@ export function RecruitmentForm({ clientId, hostedDomain, initialApplicant }: {
     if (moved.current) heading.current?.focus();
   }, [step, questionIndex, applicant, signInAgain]);
 
-  const onVerified = useCallback((verifiedApplicant: RecruitmentApplicant) => {
-    moved.current = true;
-    setApplicant(verifiedApplicant);
-    setSignInAgain("");
-  }, []);
+  useEffect(() => {
+    if (!applicant) return;
+    const frame = requestAnimationFrame(() => {
+      try {
+        const stored = sessionStorage.getItem(reauthenticationDraftKey);
+        if (!stored) return;
+        const { savedAt, application } = JSON.parse(stored);
+        if (typeof savedAt !== "number" || Date.now() - savedAt > reauthenticationDraftLifetime) {
+          sessionStorage.removeItem(reauthenticationDraftKey);
+          return;
+        }
+        const draft = recruitmentApplicationSchema.safeParse(application);
+        if (!draft.success || draft.data.rollNumber !== applicant.rollNumber) return;
+        sessionStorage.removeItem(reauthenticationDraftKey);
+        if (applicant.alreadySubmitted) return;
+        const { name, section, phone, preferredRoles, answers, teamRole } = draft.data;
+        setDetails({ name, section: section ?? "", phone, preferredRoles });
+        setAnswers(answers);
+        setTeamRole(teamRole);
+        moved.current = true;
+        setStep(2);
+      } catch {
+        // The browser can disable tab storage. The regular application form still works.
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [applicant]);
 
   function goTo(next: number, question = questionIndex) {
     setError("");
@@ -74,6 +96,19 @@ export function RecruitmentForm({ clientId, hostedDomain, initialApplicant }: {
   function reportError(message: string) {
     setError(message);
     requestAnimationFrame(() => errorBox.current?.focus());
+  }
+
+  function keepDraftForSignIn(event: FormEvent<HTMLFormElement>) {
+    if (!signInAgain) return;
+    try {
+      sessionStorage.setItem(reauthenticationDraftKey, JSON.stringify({
+        savedAt: Date.now(), application: { ...details, answers, teamRole, rollNumber },
+      }));
+    } catch {
+      event.preventDefault();
+      setSignInAgain("");
+      reportError("This browser couldn’t keep your draft through sign-in. Copy your answers before reloading.");
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -147,8 +182,20 @@ export function RecruitmentForm({ clientId, hostedDomain, initialApplicant }: {
   if (!applicant || signInAgain) return <section className={styles.panel}>
     <h2 ref={heading} tabIndex={-1}>{signInAgain ? "Sign in again" : "Verify your institute account"}</h2>
     <p>{signInAgain || "Use your NITW student Google account to start your application."}</p>
-    {signInAgain && <p>Your answers will be here when you return.</p>}
-    <GoogleSignInButton clientId={clientId} hostedDomain={hostedDomain} rollNumber={applicant?.rollNumber} onVerified={onVerified} />
+    {signInError && <p className={styles.signInError} role="alert">{signInError}</p>}
+    <form className={styles.googleSignIn} action="/api/recruitment/sign-in" method="post" onSubmit={keepDraftForSignIn}>
+      {signInAgain && <input type="hidden" name="rollNumber" value={rollNumber} />}
+      <button className={styles.googleButton} type="submit">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+          <path fill="#4285F4" d="M43.61 24.46c0-1.36-.12-2.66-.35-3.91H24v7.4h11a9.4 9.4 0 0 1-4.08 6.17v5.14h6.62c3.88-3.57 6.07-8.83 6.07-14.8z" />
+          <path fill="#34A853" d="M24 44c5.51 0 10.13-1.83 13.51-4.95l-6.62-5.14c-1.83 1.23-4.17 1.96-6.89 1.96-5.32 0-9.83-3.59-11.44-8.42H5.74v5.29A20 20 0 0 0 24 44z" />
+          <path fill="#FBBC05" d="M12.56 27.45a12 12 0 0 1 0-6.9v-5.29H5.74a20 20 0 0 0 0 17.48l6.82-5.29z" />
+          <path fill="#EA4335" d="M24 12.13c3 0 5.69 1.03 7.81 3.06l5.87-5.87A19.21 19.21 0 0 0 24 4 20 20 0 0 0 5.74 15.26l6.82 5.29c1.61-4.83 6.12-8.42 11.44-8.42z" />
+        </svg>
+        Sign in with Google
+      </button>
+    </form>
+    <p className={styles.signInHelp}>If Google sign-in is blocked inside WhatsApp or another app, open this page in Safari or Chrome.</p>
   </section>;
 
   if (applicant.alreadySubmitted) return <section className={styles.panel}>
