@@ -208,7 +208,7 @@ export function RecruitmentForm({ signInError, initialApplicant }: {
   if (step === 3) return <section className={styles.panel}>
     <Check className={styles.confirmationIcon} size={30} aria-hidden="true" />
     <h2 ref={heading} tabIndex={-1}>Application submitted</h2>
-    <p>Thanks for applying to ECES. Keep an eye on your institute email for recruitment updates.</p>
+    <p>Thanks for applying to ECES! If you’re shortlisted, we’ll reach out to you with the next steps.</p>
     <a className={styles.returnLink} href="/">Back to home</a>
   </section>;
 
