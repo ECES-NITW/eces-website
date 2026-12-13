@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   recruitmentAnswerLimit, recruitmentAnswerSchema, recruitmentApplicationSchema, recruitmentDetailsSchema,
   recruitmentQuestions, recruitmentRoles, recruitmentSections,
-  recruitmentTeamRoles, recruitmentTeamRoleSchema, sectionFromRecruitmentRoll, teamQuestionIndex,
+  recruitmentTeamRoles, recruitmentTeamRoleSchema, teamQuestionIndex,
   type RecruitmentApplicant,
 } from "@/lib/recruitment-format";
 import styles from "./recruitment.module.css";
@@ -36,7 +36,7 @@ export function RecruitmentForm({ signInError, initialApplicant }: {
   const moved = useRef(false);
 
   const rollNumber = applicant?.rollNumber ?? "";
-  const inferredSection = sectionFromRecruitmentRoll(rollNumber);
+  const inferredSection = applicant?.inferredSection;
   const section = inferredSection ?? details.section;
   const nameError = nameTouched ? recruitmentDetailsSchema.shape.name.safeParse(details.name).error?.issues[0].message : undefined;
   const phoneError = phoneTouched ? recruitmentDetailsSchema.shape.phone.safeParse(details.phone).error?.issues[0].message : undefined;

@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { getRecruitmentAuthConfig, getRecruitmentSession } from "@/lib/recruitment-auth";
 import { getRecruitmentSettings, hasRecruitmentApplication, readRecruitmentBody } from "@/lib/recruitment";
-import { isRecruitmentOpen, recruitmentApplicationSchema, recruitmentCohort, sectionFromRecruitmentRoll } from "@/lib/recruitment-format";
+import { isRecruitmentOpen, recruitmentApplicationSchema, recruitmentCohort } from "@/lib/recruitment-format";
 
 const maxBodyBytes = 180_000;
 const closedMessage = "Applications are closed.";
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (parsed.data.rollNumber !== rollNumber) {
     return Response.json({ error: "Sign in with the same institute account to keep your answers." }, { status: 401 });
   }
-  const section = sectionFromRecruitmentRoll(rollNumber) ?? suppliedSection;
+  const section = session.inferredSection ?? suppliedSection;
   if (!section) return Response.json({ error: "Choose your section." }, { status: 400 });
 
   try {

@@ -9,5 +9,6 @@ declare namespace Cloudflare {
     RECRUITMENT_GOOGLE_CLIENT_SECRET?: string;
     RECRUITMENT_GOOGLE_HOSTED_DOMAIN?: string;
     RECRUITMENT_COOKIE_KEY?: string;
+    RECRUITMENT_PREVIEW_TEST_ACCOUNTS?: string;
   }
 }

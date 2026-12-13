@@ -36,6 +36,7 @@ export type RecruitmentApplicant = {
   email: string;
   rollNumber: string;
   alreadySubmitted: boolean;
+  inferredSection?: typeof recruitmentSections[number];
 };
 
 export function rollFromInstituteEmail(value: string) {

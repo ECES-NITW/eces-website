@@ -3,7 +3,7 @@ import { base64url, createRemoteJWKSet, EncryptJWT, jwtDecrypt, jwtVerify } from
 import { z } from "zod";
 import {
   recruitmentCohort, recruitmentEmailError, recruitmentStudentDomain, rollFromInstituteEmail,
-  type RecruitmentSignInError,
+  recruitmentSections, sectionFromRecruitmentRoll, type RecruitmentSignInError,
 } from "@/lib/recruitment-format";
 
 export const recruitmentChallengeCookie = "__Host-eces-recruitment-challenge";
@@ -22,7 +22,16 @@ export function getRecruitmentAuthConfig() {
   if (!origin || !clientId || !clientSecret || !encodedKey || !/^[A-Za-z0-9_-]{43}$/.test(encodedKey)) return null;
   const key = base64url.decode(encodedKey);
   const hostedDomain = env.RECRUITMENT_GOOGLE_HOSTED_DOMAIN?.trim().toLowerCase() || recruitmentStudentDomain;
-  return { origin, clientId, clientSecret, key, hostedDomain, callbackUrl: `${origin}/api/recruitment/verify` };
+  let testAccounts: Partial<Record<string, typeof recruitmentSections[number] | "infer">> = {};
+  if (origin === "https://site-updates-eces-website.georgeaaron005.workers.dev" && env.RECRUITMENT_PREVIEW_TEST_ACCOUNTS) {
+    try {
+      testAccounts = z.record(z.string(), z.enum([...recruitmentSections, "infer"]))
+        .parse(JSON.parse(env.RECRUITMENT_PREVIEW_TEST_ACCOUNTS));
+    } catch {
+      console.error("Invalid recruitment preview test accounts configuration");
+    }
+  }
+  return { origin, clientId, clientSecret, key, hostedDomain, testAccounts, callbackUrl: `${origin}/api/recruitment/verify` };
 }
 
 type AuthConfig = NonNullable<ReturnType<typeof getRecruitmentAuthConfig>>;
@@ -55,9 +64,17 @@ async function readRecruitmentCookie(config: AuthConfig, headers: Pick<Headers, 
   }
 }
 
+function recruitmentIdentity(config: AuthConfig, email: string) {
+  const rollNumber = rollFromInstituteEmail(email);
+  const exception = Object.hasOwn(config.testAccounts, email) ? config.testAccounts[email] : undefined;
+  if (!rollNumber || (!exception && recruitmentEmailError(email))) return null;
+  const inferredSection = exception && exception !== "infer" ? exception : sectionFromRecruitmentRoll(rollNumber);
+  return { email, rollNumber, inferredSection };
+}
+
 export async function getRecruitmentSession(config: AuthConfig, headers: Pick<Headers, "get">) {
   const email = await readRecruitmentCookie(config, headers, recruitmentSessionCookie);
-  return typeof email === "string" && !recruitmentEmailError(email) ? { email, rollNumber: rollFromInstituteEmail(email) } : null;
+  return typeof email === "string" ? recruitmentIdentity(config, email) : null;
 }
 
 export async function startRecruitmentSignIn(config: AuthConfig, rollNumber: string) {
@@ -118,8 +135,9 @@ export async function completeRecruitmentSignIn(config: AuthConfig, request: Req
   }
 
   const email = payload.email.trim().toLowerCase();
-  if (recruitmentEmailError(email)) return { error: "ineligible" };
-  if (challenge.data.rollNumber && challenge.data.rollNumber !== rollFromInstituteEmail(email)) {
+  const identity = recruitmentIdentity(config, email);
+  if (!identity) return { error: "ineligible" };
+  if (challenge.data.rollNumber && challenge.data.rollNumber !== identity.rollNumber) {
     return { error: "differentAccount" };
   }
   return { email };
