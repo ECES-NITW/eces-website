@@ -19,10 +19,38 @@ export const recruitmentQuestions = [
 ] as const;
 export const teamQuestionIndex = 2;
 export const recruitmentAnswerLimit = 4000;
+export const recruitmentStudentDomain = "student.nitw.ac.in";
+
+export const recruitmentSignInErrors = {
+  cancelled: "Google sign-in was cancelled. Try again when you’re ready.",
+  expired: "This sign-in has expired. Please start it again.",
+  account: "Choose your NITW student Google account and try again.",
+  ineligible: "Recruitment is only open to first-year ECE students with an eligible institute email.",
+  differentAccount: "Sign in with the same institute account to keep your answers.",
+  unavailable: "We couldn’t complete Google sign-in. Please try again.",
+};
+
+export type RecruitmentSignInError = keyof typeof recruitmentSignInErrors;
+
+export type RecruitmentApplicant = {
+  email: string;
+  rollNumber: string;
+  alreadySubmitted: boolean;
+  inferredSection?: typeof recruitmentSections[number];
+};
 
 export function rollFromInstituteEmail(value: string) {
   return /^[a-z]*(\d{2}[a-z]{3}\d[a-z]\d{2})@student\.nitw\.ac\.in$/i
     .exec(value.trim())?.[1].toUpperCase() ?? "";
+}
+
+export function sectionFromRecruitmentRoll(rollNumber: string) {
+  switch (rollNumber.slice(5, 7)) {
+    case "0A": return "A";
+    case "0B": return "B";
+    case "1A": return "VLSI";
+    default: return undefined;
+  }
 }
 
 export function recruitmentEmailError(value: string) {
@@ -42,15 +70,8 @@ export const recruitmentDetailsSchema = z.object({
   name: z.string().max(100, "Enter a name of 100 characters or fewer.")
     .regex(/^[\p{L} ]*$/u, "Use letters and spaces only for your full name.")
     .transform((name) => name.trim()).pipe(z.string().min(2, "Enter your full name.")),
-  email: z.string().trim().toLowerCase().superRefine((value, context) => {
-    const message = recruitmentEmailError(value);
-    if (message) context.addIssue({ code: "custom", message });
-  }),
-  section: z.enum(recruitmentSections, { message: "Choose your section." }),
-  phone: z.string().trim().max(32, "Enter a valid mobile number.").refine((value) => {
-    return value.replace(/\D/g, "").length >= 10;
-  }, "Your mobile number must have at least 10 digits.")
-    .refine((value) => /^\+?[\d(][\d() -]*$/.test(value), "Enter a valid mobile number."),
+  section: z.enum(recruitmentSections).or(z.literal("")).optional(),
+  phone: z.string().trim().regex(/^\d{10}$/, "Enter a mobile number with exactly 10 digits."),
   preferredRoles: z.array(z.enum(recruitmentRoles)).min(1, "Choose at least one preferred role.")
     .max(recruitmentRoles.length).transform((roles) => recruitmentRoles.filter((role) => roles.includes(role))),
 });
@@ -63,7 +84,8 @@ const recruitmentResponsesSchema = z.object({
   teamRole: recruitmentTeamRoleSchema,
 });
 
-export const recruitmentApplicationSchema = recruitmentDetailsSchema.merge(recruitmentResponsesSchema);
+export const recruitmentApplicationSchema = recruitmentDetailsSchema.merge(recruitmentResponsesSchema)
+  .extend({ rollNumber: z.string() });
 
 const istOffsetSeconds = (5 * 60 + 30) * 60;
 

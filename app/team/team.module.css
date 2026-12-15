@@ -88,10 +88,6 @@
 }
 
 .groupHeading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 24px;
   margin-bottom: clamp(14px, 2vw, 24px);
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
@@ -103,14 +99,6 @@
   font-weight: 600;
   line-height: 1;
   text-wrap: balance;
-}
-
-.groupHeading p {
-  margin: 0;
-  color: var(--cyan);
-  font-size: .875rem;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .grid {

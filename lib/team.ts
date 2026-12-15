@@ -9,7 +9,6 @@ export type TeamMember = {
 type TeamGroup = {
   id: string;
   title: string;
-  year: string;
   members: readonly TeamMember[];
 };
 
@@ -17,7 +16,6 @@ export const teamGroups: readonly TeamGroup[] = [
   {
     id: "general-secretary",
     title: "General Secretary",
-    year: "4th year",
     members: [
       { name: "Aaron George", email: "ag23ecb0f06@student.nitw.ac.in", portrait: "aaron-george" },
     ],
@@ -25,7 +23,6 @@ export const teamGroups: readonly TeamGroup[] = [
   {
     id: "additional-secretaries",
     title: "Additional Secretaries",
-    year: "4th year",
     members: [
       { name: "Akshara Bonam", email: "ab23ecb0a11@student.nitw.ac.in", portrait: "akshara-bonam" },
       { name: "Bompelli Srishanth Rao", email: "bs23ecb1a02@student.nitw.ac.in", portrait: "bompelli-srishanth-rao" },
@@ -40,7 +37,6 @@ export const teamGroups: readonly TeamGroup[] = [
   {
     id: "joint-secretaries",
     title: "Joint Secretaries",
-    year: "3rd year",
     members: [
       { name: "Atifsha Syed", email: "as24ecb0a06@student.nitw.ac.in", portrait: "atifsha-syed" },
       { name: "Govind Ashish Srivatsav", email: "ga24ecb1a10@student.nitw.ac.in", portrait: "govind-ashish-srivatsav" },
@@ -52,14 +48,13 @@ export const teamGroups: readonly TeamGroup[] = [
       { name: "Sarthak Salvi", email: "ss24ecb0b52@student.nitw.ac.in", portrait: "sarthak-salvi" },
       { name: "Tammali Pranitha", email: "tp24ecb0b58@student.nitw.ac.in", portrait: "tammali-pranitha" },
       { name: "Vamsikrishna Kadali", email: "vk24ecb0b62@student.nitw.ac.in", portrait: "vamsikrishna-kadali" },
-      { name: "Vedika Gotur", email: "vg24ecb0a64@student.nitw.ac.in" },
+      { name: "Vedika Gotur", email: "vg24ecb0a64@student.nitw.ac.in", portrait: "vedika-gotur" },
       { name: "Vishwesh Abbireddi", email: "va24ecb0b66@student.nitw.ac.in", portrait: "vishwesh-abbireddi" },
     ],
   },
   {
     id: "executive-members",
     title: "Executive Members",
-    year: "2nd year",
     members: [
       { name: "Aayush Deshpande", email: "aa25ecb1a41@student.nitw.ac.in", portrait: "aayush-deshpande" },
       { name: "Adwaid Raju", email: "ar25ecb0b42@student.nitw.ac.in", portrait: "adwaid-raju" },

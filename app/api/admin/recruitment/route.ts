@@ -54,7 +54,7 @@ export async function GET(request: Request) {
     ];
     const records = rows.map((row) => [
       csvCell(row.name), csvCell(row.rollNumber), csvCell(row.section),
-      // Phones are validated as digits and phone punctuation. Keep country codes intact on text import.
+      // Preserve previously stored country codes on CSV text import.
       csvCell(row.phone, false), csvCell(row.email), csvCell(row.preferredRoles.join(", ")),
       ...row.answers.flatMap((answer, index) => index === teamQuestionIndex
         ? [csvCell(row.teamRole), csvCell(answer)]

@@ -57,4 +57,10 @@ The organizer sign-in uses the production hostname. Branch previews exclude prod
 
 Share `/recruitment` with applicants. The 2026 launch migration opens applications. In `/admin/recruitment`, organizers can close or reopen applications and set an optional deadline in India Standard Time. The homepage announcement appears while applications are open.
 
+Applicants verify their NITW student account with Google. The site accepts one application per verified roll number, including applications already in D1.
+
+Before deploying recruitment sign-in, create a Google OAuth **Web application** client and register `https://www.ecesnitw.in/api/recruitment/verify` as an authorized redirect URI. Use the equivalent callback on the exact origin for each test client, for example `http://localhost:5173/api/recruitment/verify`. Set `RECRUITMENT_GOOGLE_CLIENT_ID` as a Worker variable and set `RECRUITMENT_GOOGLE_CLIENT_SECRET` and `RECRUITMENT_COOKIE_KEY` as Worker secrets. Generate the cookie key with `node -p 'require("node:crypto").randomBytes(32).toString("base64url")'`. Use a separate key for each environment.
+
+For local development, put `RECRUITMENT_ORIGIN`, `RECRUITMENT_GOOGLE_CLIENT_ID`, `RECRUITMENT_GOOGLE_CLIENT_SECRET`, and `RECRUITMENT_COOKIE_KEY` in the ignored `.dev.vars` file. `RECRUITMENT_GOOGLE_HOSTED_DOMAIN` defaults to `student.nitw.ac.in`. Override it only if a valid student account's verified Google token uses a different NITW Workspace domain and the picker needs that domain. The address must still pass the existing student email format and cohort checks.
+
 After closing, choose **Download CSV**. To review in Google Sheets, use **File → Import**, select **Comma** as the separator and clear **Convert text to numbers, dates, and formulas** so phone numbers stay as entered.

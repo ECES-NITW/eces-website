@@ -80,7 +80,7 @@ export default function TeamPage() {
 
       <div className={styles.pillBar}><PillTabs ariaLabel="Jump to a team role" items={teamGroups.map(({ id, title }) => ({ label: title, href: "#" + id }))} /></div>
 
-      {teamGroups.map(({ id, title, year, members }) => {
+      {teamGroups.map(({ id, title, members }) => {
         const featured = id === "general-secretary";
         return (
           <section
@@ -91,7 +91,6 @@ export default function TeamPage() {
           >
             <header className={styles.groupHeading}>
               <h2 id={`${id}-title`}>{title}</h2>
-              <p>{year}</p>
             </header>
             <ul className={styles.grid} role="list">
               {members.map(member => (
