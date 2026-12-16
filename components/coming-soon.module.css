@@ -16,11 +16,6 @@
 .plans li { display: grid; grid-template-columns: 70px 1fr; gap: 20px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); font: 600 clamp(26px, 2.6vw, 36px)/1.05 "Barlow Condensed", sans-serif; text-transform: uppercase; }
 .plans li span { color: #86cfff; font: 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .13em; }
 
-.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; margin-top: 56px; }
-.actions p { color: #b8cfe2; font-size: 14px; margin: 0; }
-.cta { display: inline-flex; align-items: center; gap: 24px; padding: 16px 20px; color: #061528; background: #a5e7ff; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; transition: background .2s, transform .2s; }
-.cta:hover { background: #d2f4ff; transform: translateY(-2px); }
-
 @media (max-width: 900px) { .page { width: calc(100% - 40px); } }
 @media (max-width: 640px) {
   .page { width: calc(100% - 34px); padding: 25px 0 110px; }

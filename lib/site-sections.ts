@@ -16,6 +16,8 @@ export type SiteSection = {
   blurb: string;
   /** True once the real page is on main; false while it shows the "Coming soon" placeholder. */
   ready: boolean;
+  /** Hide this section from the public site while it is being built. */
+  hidden?: boolean;
 };
 
 export const siteSections: readonly SiteSection[] = [
@@ -34,6 +36,7 @@ export const siteSections: readonly SiteSection[] = [
     title: "Projects",
     blurb: "Student builds from across the society, from first circuits to working prototypes.",
     ready: false,
+    hidden: true,
   },
   {
     id: "explore",
@@ -48,8 +51,8 @@ export const siteSections: readonly SiteSection[] = [
     label: "Events",
     href: "/events",
     title: "Events",
-    blurb: "Workshops, talks and society gatherings. See what's coming up and register.",
-    ready: true,
+    blurb: "Coming soon!",
+    ready: false,
   },
   {
     id: "team",

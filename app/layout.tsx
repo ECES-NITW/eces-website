@@ -9,7 +9,7 @@ import { SiteShell } from "@/components/site-shell";
 
 export const metadata: Metadata = {
   title: "ECE Society | NIT Warangal",
-  description: "Explore ideas and register for ECE Society events at NIT Warangal.",
+  description: "The ECE Society at NIT Warangal.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

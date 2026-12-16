@@ -4,8 +4,6 @@ import DecryptedText from "@/components/react-bits/decrypted-text";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
 import { Reveal } from "@/components/reveal";
 import { SignalSculpture } from "@/components/signal-sculpture";
-import { describeEventWhen } from "@/lib/event-format";
-import { listEvents, type EventRecord } from "@/lib/events";
 import { plannedRoadmapSections } from "@/lib/roadmap-sections";
 import { getRecruitmentSettings } from "@/lib/recruitment";
 import { isRecruitmentOpen } from "@/lib/recruitment-format";
@@ -14,26 +12,11 @@ import { getSection, siteSections, type SiteSectionId } from "@/lib/site-section
 import { teamGroups } from "@/lib/team";
 import styles from "./home.module.css";
 
-// Events are edited from /admin, so read them on every request.
+// Recruitment settings are edited from /admin, so read them on every request.
 export const dynamic = "force-dynamic";
 
 // The homepage is a scroll through short glimpses of each section, each linking to its page.
 // Links are plain <a> tags: next/link client navigation is broken with vinext 1.0.0-beta.5.
-
-async function loadEvents(): Promise<EventRecord[]> {
-  try {
-    return await listEvents();
-  } catch (error) {
-    // Keep the homepage up even if the database is unreachable; the events section just shows its empty state.
-    console.error("Could not load events", error);
-    return [];
-  }
-}
-
-/** Up to three events, open registrations first, otherwise in the admin's order. */
-function pickEvents(events: EventRecord[]): EventRecord[] {
-  return [...events].sort((a, b) => Number(b.registrationOpen) - Number(a.registrationOpen)).slice(0, 3);
-}
 
 function sectionNumber(id: SiteSectionId): string {
   return String(siteSections.findIndex(section => section.id === id)).padStart(2, "0");
@@ -132,11 +115,11 @@ const roadmapRows = [
 ];
 
 export default async function Home() {
-  const [eventRecords, recruitment] = await Promise.all([loadEvents(), getRecruitmentSettings().catch((error) => {
+  const recruitment = await getRecruitmentSettings().catch((error) => {
     console.error("Could not load recruitment settings", error);
     return null;
-  })]);
-  const events = pickEvents(eventRecords);
+  });
+  const projectsHidden = getSection("projects").hidden;
   return <main>
     {recruitment && isRecruitmentOpen(recruitment) && <aside className={styles.recruitmentBanner} aria-labelledby="home-recruitment-title">
       <div className={styles.recruitmentIcon}><Radio size={24} strokeWidth={1.6} aria-hidden="true" /></div>
@@ -152,31 +135,21 @@ export default async function Home() {
         <h1>TURN IDEAS<br />INTO <span><DecryptedText text="SIGNALS." animateOn="view" sequential characters="01<>/|=+-~" scrambleColor="#4ba4ff" speed={60} /></span></h1>
         <p className="hero-description">A space for curious minds to explore electronics, build together, and connect ideas with the world beyond the classroom.</p>
         <div className="hero-actions-new">
-          {events.length > 0 && <a className="action-primary" href="/events">Explore events <ArrowUpRight size={18} /></a>}
-          <a className={events.length > 0 ? "action-text" : "action-primary"} href={events.length > 0 ? "#whats-on" : "#about"}>Discover ECES <ArrowDown size={17} /></a>
+          <a className="action-primary" href="#about">Discover ECES <ArrowDown size={17} /></a>
         </div>
       </div>
     </section>
-
-    {events.length > 0 && <section className={`home-events ${styles.whatsOn}`} id="whats-on" aria-labelledby="whats-on-title">
-      <Reveal>
-        <Kicker id="events" />
-        <div className="section-topline"><h2 id="whats-on-title">What&apos;s on.</h2><p>Workshops, talks, and society gatherings give new ideas somewhere to begin.</p></div>
-        <div className="home-event-list">{events.map(event => <a href={`/events?event=${event.slug}`} key={event.slug} className="home-event-row"><span>{event.theme}</span><h3>{event.title}</h3><span className="event-row-note">{event.registrationOpen ? "Registration open" : "Registration closed"} · {describeEventWhen(event)}</span><ArrowUpRight size={24} strokeWidth={1.5} /></a>)}</div>
-        <a className="home-event-cta" href="/events">View all events and register <ArrowUpRight size={18} /></a>
-      </Reveal>
-    </section>}
 
     <section className={styles.society} aria-labelledby="society-title">
       <Reveal>
         <div className="section-topline"><h2 id="society-title">Inside the society.</h2><p>What members build, write, capture and run together. Each section has its own page.</p></div>
       </Reveal>
-      <div className={styles.bento}>
-        <Reveal className={styles.wide}>
+      <div className={projectsHidden ? `${styles.bento} ${styles.bentoTwoColumns}` : styles.bento}>
+        {!projectsHidden && <Reveal className={styles.wide}>
           <GlimpseCard id="projects" headline="Built by students." cta="See projects" className={styles.projects}>
             <CircuitTraces />
           </GlimpseCard>
-        </Reveal>
+        </Reveal>}
         <Reveal delay={0.08}>
           <GlimpseCard id="explore" headline="Read the field." cta="Start reading" className={styles.explore}>
             <ul className={styles.topics} aria-label="Topics">{exploreTopics.map(topic => <li key={topic}>{topic}</li>)}</ul>

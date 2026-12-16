@@ -1,21 +1,11 @@
-import { EventRegistration } from "@/components/event-registration";
-import { listEvents, toEventView } from "@/lib/events";
-import type { EventView } from "@/lib/event-format";
+import { getSection } from "@/lib/site-sections";
 
-// Events are edited from /admin, so read them on every request.
-export const dynamic = "force-dynamic";
-
-async function load() {
-  try {
-    return (await listEvents()).map(toEventView);
-  } catch (error) {
-    console.error("Could not load events", error);
-    return null;
-  }
-}
-
-export default async function EventsPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
-  const [{ event }, events] = await Promise.all([searchParams, load()]);
-  // Homepage links pass ?event=<slug> so the matching event starts selected.
-  return <EventRegistration events={events ?? ([] as EventView[])} unavailable={!events} initialEvent={event} />;
+export default function EventsPage() {
+  return (
+    <main className="events-page">
+      <div className="events-intro">
+        <h1 className="text-5xl font-semibold">{getSection("events").blurb}</h1>
+      </div>
+    </main>
+  );
 }

@@ -12,9 +12,8 @@ import { SocialIcon } from "./social-icon";
 // Shown in the footer in this order; the link to the current page is skipped and the next one takes its place.
 const footerLinks = [
   { href: "/roadmaps", label: "Roadmaps" },
-  { href: "/events", label: "Explore events" },
   { href: "/team", label: "Meet the team" },
-  { href: "/projects", label: "Projects" },
+  { href: "/gallery", label: "Gallery" },
 ];
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
@@ -32,7 +31,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <nav className={open ? "main-nav open" : "main-nav"} aria-label="Main navigation">
           {/* Plain links on purpose: next/link client navigation fails in production builds with
               vinext 1.0.0-beta.5 (clicks do nothing). Switch to Link after upgrading vinext. */}
-          {siteSections.map(section => (
+          {siteSections.filter(section => !section.hidden).map(section => (
             <a
               key={section.id}
               href={section.href}
@@ -43,7 +42,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </a>
           ))}
         </nav>
-        <a className="nav-cta" href="/events">Explore events <ArrowUpRight size={16} /></a>
         <button className="nav-toggle" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </header>
       {children}
