@@ -4,11 +4,12 @@
 .kicker span { color: #86cfff; font: 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .1em; }
 .kicker span::after { content: "/"; margin-left: 12px; color: #46709a; }
 
-section.whatsOn { padding-block: 120px 110px; }
-
 /* Inside the society: bento of Projects, Explore, Gallery and Team. */
 .society { width: min(1220px, calc(100% - 68px)); margin: auto; padding: 40px 0 120px; }
 .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 901px) {
+  .bentoTwoColumns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .bento > * { min-width: 0; }
 .wide { grid-column: span 2; }
 
@@ -86,7 +87,6 @@ section.whatsOn { padding-block: 120px 110px; }
 }
 
 @media (max-width: 640px) {
-  section.whatsOn { padding-block: 90px 80px; }
   .society, .roadmaps, .aboutInner { width: calc(100% - 34px); }
   .society { padding-bottom: 90px; }
   .roadmaps { padding-bottom: 100px; }

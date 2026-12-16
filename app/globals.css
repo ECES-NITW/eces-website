@@ -118,7 +118,7 @@ h1,h2,h3 { font-family: "Barlow Condensed", sans-serif; }
   .main-nav a + a { border-top: 1px solid rgba(132,194,248,.1); }
   .main-nav a[aria-current="page"]::after { left: -17px; right: auto; top: 9px; bottom: 9px; width: 2px; height: auto; }
   .nav-cta { margin-left: auto; }
-  .nav-toggle { display: grid; place-items: center; }
+  .nav-toggle { display: grid; place-items: center; margin-left: auto; }
 }
 @media (max-width: 900px) { .main-nav { top: 69px; } }
 

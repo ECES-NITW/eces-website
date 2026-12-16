@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getSection, siteSections, type SiteSectionId } from "@/lib/site-sections";
 import styles from "./coming-soon.module.css";
 
@@ -33,10 +33,6 @@ export function ComingSoon({ section, plans = [] }: ComingSoonProps) {
           </ol>
         </section>
       )}
-      <div className={styles.actions}>
-        <p>This page is being built by the society team. Until then, see what&apos;s on.</p>
-        <a className={styles.cta} href="/events">Explore events <ArrowUpRight size={17} aria-hidden="true" /></a>
-      </div>
     </main>
   );
 }
