@@ -22,5 +22,23 @@
     "date": "2025-10-09",
     "about": "Ceremonial lamp lighting, guest remarks and presentations in the ECE seminar hall.",
     "type": "Ceremony"
+  },
+  {
+    "name": "Inaugural 2026",
+    "date": "2026-10-02",
+    "about": "Guest remarks, a memento presentation and group portraits in the ECE seminar hall.",
+    "type": "Ceremony"
+  },
+  {
+    "name": "Technozion 2026",
+    "date": "2026-10-31",
+    "about": "Hands-on demonstrations and conversations with visitors at COOPS during Technozion.",
+    "type": "Festival"
+  },
+  {
+    "name": "Entire Society",
+    "date": "",
+    "about": "Group portraits of ECE Society members.",
+    "type": "Group portraits"
   }
 ]
