@@ -1,4 +1,26 @@
 [
-  "Freshers",
-  "Random"
+  {
+    "name": "Freshers 2026",
+    "date": "2026-10-26",
+    "about": "Stage performances, group portraits and moments from Freshers 2026 at MME Seminar.",
+    "type": "Freshers"
+  },
+  {
+    "name": "KYB",
+    "date": "2026-08-26",
+    "about": "Presentations, an open mic and photos from KYB at VLC.",
+    "type": "Talk"
+  },
+  {
+    "name": "Freshers 2025",
+    "date": "2025-10-09",
+    "about": "Dance performances and group photos from Freshers 2025 at VLC.",
+    "type": "Freshers"
+  },
+  {
+    "name": "Inaugural 2025",
+    "date": "2025-10-09",
+    "about": "Ceremonial lamp lighting, guest remarks and presentations in the ECE seminar hall.",
+    "type": "Ceremony"
+  }
 ]
