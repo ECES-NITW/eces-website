@@ -36,6 +36,24 @@ export const eventRegistrations = sqliteTable(
   (table) => [uniqueIndex("event_registrations_event_roll_number_unique").on(table.eventSlug, table.rollNumber)],
 );
 
+export const recruitmentSettings = sqliteTable("recruitment_settings", {
+  cohort: integer("cohort").primaryKey(),
+  acceptingApplications: integer("accepting_applications", { mode: "boolean" }).notNull().default(false),
+  deadline: integer("deadline"),
+});
+
+export const recruitmentApplications = sqliteTable("recruitment_applications", {
+  rollNumber: text("roll_number").primaryKey().notNull(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  section: text("section").notNull(),
+  phone: text("phone").notNull(),
+  preferredRoles: text("preferred_roles", { mode: "json" }).$type<string[]>().notNull(),
+  teamRole: text("team_role").notNull(),
+  answers: text("answers", { mode: "json" }).$type<string[]>().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull().default(sql`(unixepoch())`),
+});
+
 export const organizerInvites = sqliteTable("organizer_invites", {
   tokenHash: text("token_hash").primaryKey(),
   email: text("email").notNull(),

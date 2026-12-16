@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Camera } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Camera, Radio } from "lucide-react";
 import { AboutSection } from "@/components/about-section";
 import DecryptedText from "@/components/react-bits/decrypted-text";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
@@ -7,6 +7,8 @@ import { SignalSculpture } from "@/components/signal-sculpture";
 import { describeEventWhen } from "@/lib/event-format";
 import { listEvents, type EventRecord } from "@/lib/events";
 import { plannedRoadmapSections } from "@/lib/roadmap-sections";
+import { getRecruitmentSettings } from "@/lib/recruitment";
+import { isRecruitmentOpen } from "@/lib/recruitment-format";
 import { roadmapTracks } from "@/lib/roadmaps";
 import { getSection, siteSections, type SiteSectionId } from "@/lib/site-sections";
 import { teamGroups } from "@/lib/team";
@@ -130,25 +132,40 @@ const roadmapRows = [
 ];
 
 export default async function Home() {
-  const events = pickEvents(await loadEvents());
+  const [eventRecords, recruitment] = await Promise.all([loadEvents(), getRecruitmentSettings().catch((error) => {
+    console.error("Could not load recruitment settings", error);
+    return null;
+  })]);
+  const events = pickEvents(eventRecords);
   return <main>
+    {recruitment && isRecruitmentOpen(recruitment) && <aside className={styles.recruitmentBanner} aria-labelledby="home-recruitment-title">
+      <div className={styles.recruitmentIcon}><Radio size={24} strokeWidth={1.6} aria-hidden="true" /></div>
+      <div className={styles.recruitmentCopy}>
+        <h2 id="home-recruitment-title">Join ECES</h2>
+        <p>Applications are open for first-year ECE students.</p>
+      </div>
+      <a href="/recruitment">Apply to ECES <ArrowUpRight size={17} aria-hidden="true" /></a>
+    </aside>}
     <section className="new-hero">
       <div className="hero-scene"><SignalSculpture /></div>
       <div className="hero-copy-new">
         <h1>TURN IDEAS<br />INTO <span><DecryptedText text="SIGNALS." animateOn="view" sequential characters="01<>/|=+-~" scrambleColor="#4ba4ff" speed={60} /></span></h1>
         <p className="hero-description">A space for curious minds to explore electronics, build together, and connect ideas with the world beyond the classroom.</p>
-        <div className="hero-actions-new"><a className="action-primary" href="/events">Explore events <ArrowUpRight size={18} /></a><a className="action-text" href="#whats-on">Discover ECES <ArrowDown size={17} /></a></div>
+        <div className="hero-actions-new">
+          {events.length > 0 && <a className="action-primary" href="/events">Explore events <ArrowUpRight size={18} /></a>}
+          <a className={events.length > 0 ? "action-text" : "action-primary"} href={events.length > 0 ? "#whats-on" : "#about"}>Discover ECES <ArrowDown size={17} /></a>
+        </div>
       </div>
     </section>
 
-    <section className={`home-events ${styles.whatsOn}`} id="whats-on" aria-labelledby="whats-on-title">
+    {events.length > 0 && <section className={`home-events ${styles.whatsOn}`} id="whats-on" aria-labelledby="whats-on-title">
       <Reveal>
         <Kicker id="events" />
         <div className="section-topline"><h2 id="whats-on-title">What&apos;s on.</h2><p>Workshops, talks, and society gatherings give new ideas somewhere to begin.</p></div>
-        <div className="home-event-list">{events.length === 0 ? <p className="event-empty-note">New events will be announced here soon.</p> : events.map(event => <a href={`/events?event=${event.slug}`} key={event.slug} className="home-event-row"><span>{event.theme}</span><h3>{event.title}</h3><span className="event-row-note">{event.registrationOpen ? "Registration open" : "Registration closed"} · {describeEventWhen(event)}</span><ArrowUpRight size={24} strokeWidth={1.5} /></a>)}</div>
+        <div className="home-event-list">{events.map(event => <a href={`/events?event=${event.slug}`} key={event.slug} className="home-event-row"><span>{event.theme}</span><h3>{event.title}</h3><span className="event-row-note">{event.registrationOpen ? "Registration open" : "Registration closed"} · {describeEventWhen(event)}</span><ArrowUpRight size={24} strokeWidth={1.5} /></a>)}</div>
         <a className="home-event-cta" href="/events">View all events and register <ArrowUpRight size={18} /></a>
       </Reveal>
-    </section>
+    </section>}
 
     <section className={styles.society} aria-labelledby="society-title">
       <Reveal>
