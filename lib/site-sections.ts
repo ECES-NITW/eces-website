@@ -73,7 +73,7 @@ export const siteSections: readonly SiteSection[] = [
     href: "/gallery",
     title: "Gallery",
     blurb: "Photos from society events, grouped by event.",
-    ready: false,
+    ready: true,
   },
   {
     // About is a section of the homepage, not a separate page.
