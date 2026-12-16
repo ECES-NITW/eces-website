@@ -13,7 +13,6 @@
   display: block;
   width: 100%;
   height: calc(100svh - 96px); /* 84px header + 12px gap */
-  min-height: 750px;
   border: 0;
   background: transparent;
   color-scheme: dark;

@@ -27,7 +27,7 @@ h1,h2,#cap b{font-family:"Barlow Condensed","Barlow",system-ui,sans-serif}
 #bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
 h1{margin:0;font-size:clamp(44px,5.4vw,72px);font-weight:700;line-height:.86;letter-spacing:-.028em;text-transform:uppercase}
 .zoom{display:flex;gap:8px}
-.zoom button{width:38px;height:38px;border:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px var(--rim);color:var(--fg);font-size:20px;line-height:1;cursor:pointer;transition:background .25s,color .25s}
+.zoom button{width:44px;height:44px;border:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px var(--rim);color:var(--fg);font-size:20px;line-height:1;cursor:pointer;transition:background .25s,color .25s}
 .zoom button:hover{background:var(--blue);color:var(--bg)}
 #fr{display:flex;gap:8px;align-items:center;margin-top:20px}
 #tags{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding-bottom:2px}
@@ -43,6 +43,8 @@ h1{margin:0;font-size:clamp(44px,5.4vw,72px);font-weight:700;line-height:.86;let
 #bot.sc{opacity:.92}
 #grid{position:relative;overflow:hidden}
 .it{position:absolute;transform-origin:0 0;overflow:hidden;background:var(--tile);cursor:pointer;opacity:1;transition:opacity .35s}
+.it,.ep{border:0;padding:0}
+.it:focus-visible,.ep:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
 .it.off{opacity:0;pointer-events:none}
 .it.lift{visibility:hidden}
 .it img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .6s}
@@ -92,7 +94,7 @@ h1{margin:0;font-size:clamp(44px,5.4vw,72px);font-weight:700;line-height:.86;let
 .lnk{border:0;background:none;color:var(--cyan);font:inherit;font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;padding:0;margin-left:10px;transition:color .2s}
 .lnk:hover{color:#fff}
 #eva:empty,#evm:empty,#evc:empty,#evs:empty,#evtg:empty,#evstrip:empty{display:none}
-@media(min-width:820px){#evv{padding:calc(env(safe-area-inset-top,0px) + 70px) 56px 28px;justify-content:center}#evtop{flex-direction:row;align-items:center;gap:44px}}
+@media(min-width:820px){#evv{padding:calc(env(safe-area-inset-top,0px) + 70px) 56px 28px;justify-content:safe center}#evtop{flex-direction:row;align-items:center;gap:44px}}
 </style>
 </head>
 <body>
@@ -102,9 +104,9 @@ h1{margin:0;font-size:clamp(44px,5.4vw,72px);font-weight:700;line-height:.86;let
 </div>
 <div id="bot"></div>
 <div id="grid"></div>
-<div id="empty" hidden>No photos yet.</div>
+<div id="empty" role="status" hidden>No photos yet.</div>
 
-<div id="lb">
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" inert>
   <div id="bg"></div>
   <div id="fly"><img id="big" alt=""></div>
   <div id="evv">
@@ -282,29 +284,39 @@ addEventListener('wheel', e => {
 /* ---------- data ---------- */
 const GALLERY_BASE = new URL('./', location.href).href;
 
-const jget = n => fetch(GALLERY_BASE + n + '?' + Date.now())
-  .then(r => r.ok ? r.json() : [])
-  .catch(() => []);
+async function jget(name) {
+  const response = await fetch(new URL(name, GALLERY_BASE), { cache: 'no-cache' });
+  if (!response.ok) throw new Error('Could not load ' + name);
+  const data = await response.json();
+  if (!Array.isArray(data)) throw new Error('Invalid gallery data');
+  return data;
+}
+function imageUrl(path) {
+  if (typeof path !== 'string' || !/^(photos|thumbs)\/[A-Za-z0-9][A-Za-z0-9._-]*\.(jpe?g|png|webp|avif|gif)$/i.test(path)) return '';
+  return new URL(path, GALLERY_BASE).href;
+}
 let ev = '';
 Promise.all([jget('photos.json'), jget('events.json')]).then(([data, evs]) => {
+  data = data.filter(p => imageUrl(p?.src));
   $('empty').hidden = data.length > 0;
   items = data.map((p, i) => {
-   p = {
-  ...p,
-  src: new URL(p.src, GALLERY_BASE).href,
-  th: p.th ? new URL(p.th, GALLERY_BASE).href : new URL(p.src, GALLERY_BASE).href
-}; const el = document.createElement('div'); el.className = 'it';
+    p = { ...p, src: imageUrl(p.src), th: imageUrl(p.th) };
+    const el = document.createElement('button'); el.className = 'it';
+    el.type = 'button';
     el.dataset.cursor = ''; // the site's cursor treats it as clickable (components/effects/signal-cursor.ts)
-    const im = new Image(); im.decoding = 'async'; im.alt = p.title || '';
+    const im = new Image(); im.decoding = 'async'; im.alt = p.title || 'Photo ' + (i + 1);
     const it = { p, el, im, a: p.w && p.h ? clamp(p.w / p.h, .3, 4) : 1, show: true };
     im.onload = () => { im.classList.add('ld'); if (!p.w) { it.a = clamp(im.naturalWidth / im.naturalHeight, .3, 4); sched(); } };
     im.src = p.th || p.src;
     el.append(im); el.onclick = () => openLB(i); grid.append(el);
     return it;
   });
-  const evl = (Array.isArray(evs) ? evs : []).map(e => typeof e === 'string' ? { name: e } : e).filter(e => e && e.name);
+  const evl = evs.map(e => typeof e === 'string' ? { name: e } : e).filter(e => e && e.name);
   evl.forEach(e => { evMeta[e.name] = e; });
   buildEvents(evl.map(e => e.name)); buildTags(); setTop(); layout();
+}).catch(() => {
+  $('empty').textContent = 'Photos couldn’t load. Refresh the page to try again.';
+  $('empty').hidden = false;
 });
 
 /* ---------- events and tags ---------- */
@@ -320,7 +332,7 @@ function buildEvents(evs) {
 }
 const inEv = it => !ev || it.p.event === ev;
 function buildTags() {
-  const c = {};
+  const c = Object.create(null);
   items.filter(inEv).forEach(it => (it.p.tags || []).forEach(t => c[t] = (c[t] || 0) + 1));
   const ts = Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b));
   const box = $('tags'); box.innerHTML = '';
@@ -335,7 +347,11 @@ function markTags() { document.querySelectorAll('#tags button').forEach(b => b.c
 function applyFilter() {
   anchor = null;
   flip(() => {
-    items.forEach(it => { it.show = inEv(it) && (!tag || (it.p.tags || []).includes(tag)); it.el.classList.toggle('off', !it.show); });
+    items.forEach(it => {
+      it.show = inEv(it) && (!tag || (it.p.tags || []).includes(tag));
+      it.el.classList.toggle('off', !it.show);
+      it.el.inert = !it.show;
+    });
     markTags(); layout(); scrollTo(0, 0);
   });
 }
@@ -389,6 +405,7 @@ function goPlain(d) {
   if (n === cur) return;
   items[cur].el.classList.remove('lift'); fly.style.opacity = 0; cap.classList.remove('show');
   setTimeout(() => {
+    if (!lbOn() || evMode) return;
     cur = n; const it = items[n]; it.el.classList.add('lift'); fit(it);
     fly.style.transition = 'none'; fly.style.transform = 'translate(0,0) scale(1)';
     big.src = it.im.currentSrc || it.im.src; s = 1; x = y = 0; apply(); fillCap(it); fly.offsetWidth;
@@ -458,6 +475,7 @@ const up = e => {
 };
 fly.onpointerup = up; fly.onpointercancel = up;
 lb.addEventListener('wheel', e => {
+  if (!lbOn() || evMode) return;
   e.preventDefault();
   const ns = clamp(s * (e.deltaY < 0 ? 1.1 : 0.9), 1, 6), k = ns / s;
   const px = e.clientX - (fx + fw / 2), py = e.clientY - (fy + fh / 2);
@@ -467,14 +485,15 @@ lb.addEventListener('wheel', e => {
 
 /* ---------- event view: main photo, a little about the event, the other photos from it ---------- */
 const evv = $('evv'), evmain = $('evmain'), evstrip = $('evstrip');
-const evMeta = {};
+const evMeta = Object.create(null);
 let evMode = false, evName = '', evList = [], evStrip = [], evT = 0;
 const fmtDate = d => { if (!d) return ''; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? '' : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
 
 function mkEp(it) {
   if (it.ep) return it.ep;
-  const ep = document.createElement('div'); ep.className = 'ep';
-  const im = new Image(); im.alt = it.p.title || ''; im.draggable = false; im.src = it.im.currentSrc || it.im.src;
+  const ep = document.createElement('button'); ep.className = 'ep';
+  ep.type = 'button';
+  const im = new Image(); im.alt = it.im.alt; im.draggable = false; im.src = it.im.currentSrc || it.im.src;
   ep.append(im); ep.onclick = () => { if (items[cur] !== it) swapMain(it); };
   it.ep = ep; it.epi = im; return ep;
 }
@@ -489,6 +508,7 @@ function sizeEp(it, main) {
   if (main) { const w = Math.min(maxW, maxH * it.a); st.width = w + 'px'; st.height = (w / it.a) + 'px'; }
   else { st.width = (th * it.a) + 'px'; st.height = th + 'px'; }
   it.ep.classList.toggle('mn', main);
+  it.ep.disabled = main;
   it.ep.toggleAttribute('data-cursor', !main); // only the strip photos are clickable
 }
 function renderEv() {
@@ -541,7 +561,9 @@ function swapMain(it) {
   const old = items[cur], k = evStrip.indexOf(it);
   evStrip[k] = old;
   old.el.classList.remove('lift'); cur = items.indexOf(it); it.el.classList.add('lift');
+  const moveFocus = document.activeElement === it.ep;
   renderEv(); upgrade(it);
+  if (moveFocus) old.ep.focus({ preventScroll: true });
   const run = [];
   els.forEach(e => {
     const r0 = before.get(e), r1 = e.getBoundingClientRect();
@@ -579,8 +601,27 @@ function goEv(d) {
 }
 
 /* one entry point for each action, picks the event view or the plain viewer */
-function openLB(i) { if (evMode && !lbOn()) endEv(); if (items[i].p.event) openEv(i); else openPlain(i); }
-function closeLB(fade) { if (evMode) closeEv(fade); else closePlain(fade); }
+let opener = null;
+function openLB(i) {
+  if (evMode && !lbOn()) endEv();
+  opener = items[i].el;
+  lb.inert = false;
+  if (items[i].p.event) openEv(i); else openPlain(i);
+  $('close').focus({ preventScroll: true });
+  grid.inert = $('top').inert = true;
+}
+function closeLB(fade) {
+  if (!lbOn()) return;
+  if (evMode) closeEv(fade); else closePlain(fade);
+  lb.inert = true;
+  grid.inert = $('top').inert = false;
+  const button = opener;
+  setTimeout(() => {
+    if (lbOn() || document.activeElement !== document.body) return;
+    const target = button.inert ? ($('ev').hidden ? $('out') : $('ev')) : button;
+    target.focus({ preventScroll: true });
+  }, 490);
+}
 function go(d) { if (evMode) goEv(d); else goPlain(d); }
 evv.onclick = e => { if (e.target === evv || e.target.id === 'evtop') closeLB(); };
 addEventListener('resize', () => { if (evMode && lbOn()) renderEv(); });
