@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { PillTabs } from "@/components/pill-tabs";
+import { academicResources } from "@/lib/roadmap-sections";
 import { roadmapTracks } from "@/lib/roadmaps";
 
 const trackItems = roadmapTracks.map(item => ({ label: item.label }));
@@ -13,6 +14,7 @@ export function RoadmapView() {
 
   return <main className="events-page">
     <div className="events-intro">
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Plain links are required by the current Vinext build. */}
       <a className="back-link" href="/"><ArrowLeft size={16} /> Back to home</a>
       <div className="events-heading">
         <div>
@@ -21,6 +23,9 @@ export function RoadmapView() {
         </div>
         <div className="events-side-note"><span>ECE SOCIETY</span><strong>Start where<br />you are.</strong></div>
       </div>
+      <a className="home-event-cta" href={`#${academicResources.id}`}>
+        Browse academic resources <ArrowDown size={18} aria-hidden="true" />
+      </a>
     </div>
 
     <div className="mb-10 flex justify-center">
@@ -51,6 +56,27 @@ export function RoadmapView() {
           </div>
         </article>
       ))}
+    </section>
+
+    <section id={academicResources.id} className="academic-resources" aria-labelledby="academic-resources-title">
+      <div className="section-topline">
+        <h2 id="academic-resources-title">{academicResources.label}</h2>
+        <p>{academicResources.description} Sign in with a Google account that has access to open the year indexes.</p>
+      </div>
+      <ul className="roadmap-resources academic-resource-years">
+        {academicResources.years.map(year => (
+          <li key={year.href}>
+            <a href={year.href} target="_blank" rel="noopener noreferrer">
+              <span>
+                <strong>{year.label}</strong>
+                <small>{year.semesters}</small>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   </main>;
 }

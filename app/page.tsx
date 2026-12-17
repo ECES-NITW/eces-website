@@ -4,7 +4,7 @@ import DecryptedText from "@/components/react-bits/decrypted-text";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
 import { Reveal } from "@/components/reveal";
 import { SignalSculpture } from "@/components/signal-sculpture";
-import { plannedRoadmapSections } from "@/lib/roadmap-sections";
+import { academicResources } from "@/lib/roadmap-sections";
 import { getRecruitmentSettings } from "@/lib/recruitment";
 import { isRecruitmentOpen } from "@/lib/recruitment-format";
 import { roadmapTracks } from "@/lib/roadmaps";
@@ -99,8 +99,6 @@ const seniorMembers = teamGroups
   .slice(0, 5);
 const memberCount = teamGroups.reduce((total, group) => total + group.members.length, 0);
 
-// Roadmaps glimpse: the tracks that exist in lib/roadmaps.ts, then planned sections from
-// lib/roadmap-sections.ts that don't have a track yet.
 const roadmapRows = [
   ...roadmapTracks.map((track, index) => ({
     id: track.id as string,
@@ -108,10 +106,16 @@ const roadmapRows = [
     label: track.label,
     covers: track.topics.map(topic => topic.title).join(" / "),
     blurb: track.blurb,
+    href: "/roadmaps",
   })),
-  ...plannedRoadmapSections
-    .filter(section => !roadmapTracks.some(track => track.id === section.id))
-    .map(section => ({ id: section.id, kicker: "Coming soon", label: section.label, covers: section.covers, blurb: section.blurb })),
+  {
+    id: academicResources.id,
+    kicker: "Years 1–4",
+    label: academicResources.label,
+    covers: academicResources.description,
+    blurb: "Browse by academic year.",
+    href: `/roadmaps#${academicResources.id}`,
+  },
 ];
 
 export default async function Home() {
@@ -185,7 +189,7 @@ export default async function Home() {
         <div className="section-topline"><h2 id="roadmaps-title">Know where to start.</h2><p>{getSection("roadmaps").blurb}</p></div>
         <div className={styles.trackList}>
           {roadmapRows.map(row => (
-            <a key={row.id} href="/roadmaps" className={styles.trackRow}>
+            <a key={row.id} href={row.href} className={styles.trackRow}>
               <span>{row.kicker}</span>
               <h3>{row.label}</h3>
               <span className={styles.trackNote}>{row.covers}<small>{row.blurb}</small></span>
