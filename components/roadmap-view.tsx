@@ -1,23 +1,22 @@
-"use client";
-
-import { useState } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { PillTabs } from "@/components/pill-tabs";
-import { roadmapTracks } from "@/lib/roadmaps";
+import { academicResources } from "@/lib/roadmap-sections";
+import { roadmapTracks, type Track } from "@/lib/roadmaps";
 
-const trackItems = roadmapTracks.map(item => ({ label: item.label }));
+const trackItems = [
+  ...roadmapTracks.map(track => ({ label: track.label, href: `/roadmaps/${track.id}` })),
+  { label: academicResources.label, href: "/roadmaps" },
+];
 
-export function RoadmapView() {
-  const [trackId, setTrackId] = useState(roadmapTracks[0].id);
-  const track = roadmapTracks.find(item => item.id === trackId) ?? roadmapTracks[0];
-
+export function RoadmapView({ track }: { track?: Track }) {
   return <main className="events-page">
     <div className="events-intro">
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Plain links are required by the current Vinext build. */}
       <a className="back-link" href="/"><ArrowLeft size={16} /> Back to home</a>
       <div className="events-heading">
         <div>
           <h1>PLAN YOUR PATH.<br /><span>PREP SMARTER.</span></h1>
-          <p>Roadmaps and resources for internships and placements.</p>
+          <p>Find course materials or prepare for internships and placements.</p>
         </div>
         <div className="events-side-note"><span>ECE SOCIETY</span><strong>Start where<br />you are.</strong></div>
       </div>
@@ -27,11 +26,11 @@ export function RoadmapView() {
       <PillTabs
         ariaLabel="Roadmap tracks"
         items={trackItems}
-        onItemClick={(_item, index) => setTrackId(roadmapTracks[index].id)}
+        activeHref={track ? `/roadmaps/${track.id}` : "/roadmaps"}
       />
     </div>
 
-    <section className="roadmap-track" aria-label={`${track.label} roadmap`}>
+    {track ? <section className="roadmap-track" aria-label={`${track.label} roadmap`}>
       <p className="roadmap-blurb">{track.blurb}</p>
       {track.topics.map((topic, index) => (
         <article className="roadmap-topic" key={topic.title}>
@@ -51,6 +50,25 @@ export function RoadmapView() {
           </div>
         </article>
       ))}
-    </section>
+    </section> : <section id={academicResources.id} className="academic-resources" aria-labelledby="academic-resources-title">
+      <div className="section-topline">
+        <h2 id="academic-resources-title">{academicResources.label}</h2>
+        <p>{academicResources.description} Sign in with college email account to open the year indexes.</p>
+      </div>
+      <ul className="roadmap-resources academic-resource-years">
+        {academicResources.years.map(year => (
+          <li key={year.href}>
+            <a href={year.href} target="_blank" rel="noopener noreferrer">
+              <span>
+                <strong>{year.label}</strong>
+                <small>{year.semesters}</small>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>}
   </main>;
 }

@@ -1,41 +1,16 @@
-"use client";
-
-import type { CSSProperties } from "react";
-import PillNav from "@/components/PillNav";
 import { EXPLORE_TAGS, tagHref } from "./tags";
 
 export function TagNav({ activeSlug }: { activeSlug: string }) {
   return (
-    <PillNav
-      logo="/ece-logo.png"
-      logoAlt="ECES"
-      logoHref="/"
-      items={EXPLORE_TAGS.map((t) => ({ label: t.label, href: tagHref(t.slug) }))}
-      activeHref={tagHref(activeSlug)}
-      itemStyle="pill"
-      hoverEffect="fill"
-      indicator="dot"
-      layout="split"
-      surface="none"
-      size="md"
-      bounce={0.3}
-      stretch={0.5}
-      collapse="auto"
-      intro
-      theme="dark"
-      highlightColor="#4ba4ff"
-      highlightTextColor="#030812"
-      barColor="transparent"
-      textColor="#eef8ff"
-      style={
-        {
-          "--pn-tile": "transparent",
-          "--pn-tile-rim": "inset 0 0 0 1px rgba(132, 194, 248, 0.38)",
-          "--pn-edge": "rgba(132, 194, 248, 0.3)",
-          "--pn-rim": "rgba(144, 226, 255, 0.14)",
-          "--pn-panel-surface": "rgba(7, 20, 41, 0.96)",
-        } as CSSProperties
-      }
-    />
+    <nav aria-label="Filter articles by topic" className="flex w-full flex-wrap justify-center gap-2">
+      {EXPLORE_TAGS.map(tag => (
+        <a
+          key={tag.slug}
+          href={tagHref(tag.slug)}
+          aria-current={activeSlug === tag.slug ? "page" : undefined}
+          className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-medium transition-colors ${activeSlug === tag.slug ? "border-[#90e2ff] bg-[#90e2ff] text-[#030812]" : "border-[#84c2f850] bg-[#071429] text-[#eef8ff] hover:border-[#90e2ff]"}`}
+        >{tag.label}</a>
+      ))}
+    </nav>
   );
 }

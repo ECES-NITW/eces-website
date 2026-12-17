@@ -1,24 +1,11 @@
-// Sections for the homepage Roadmaps glimpse (app/page.tsx).
-//
-// Every track in lib/roadmaps.ts shows up there automatically. List sections that are planned but
-// not built yet here; they show with a "Coming soon" label. When a planned section gets a real track
-// in lib/roadmaps.ts, give the track the same `id` (the track then replaces this entry) and delete
-// the entry from this list.
-//
-// Add more as they are planned, e.g. AI/ML or a hardware sub-track such as analog or digital.
-export type PlannedRoadmapSection = {
-  id: string;
-  label: string;
-  /** What the section will cover, shown as the main line of the row. */
-  covers: string;
-  blurb: string;
+export const academicResources = {
+  id: "academic-resources",
+  label: "Academic resources",
+  description: "Course materials and previous years’ question papers.",
+  years: [
+    { label: "First year", semesters: "Semesters 1–2", href: "https://docs.google.com/document/d/14YI4f1MXLUDKTxEzulrGq6_LDMFmFKobd5kA1HAm-JM/edit" },
+    { label: "Second year", semesters: "Semesters 3–4", href: "https://docs.google.com/document/d/114NRaKgDG83rNEgrT1HFDz2i7bnuriXF6GYH5nKi2cg/edit" },
+    { label: "Third year", semesters: "Semesters 5–6", href: "https://docs.google.com/document/d/1h4uXTSIymvptrOz65uGt_9eduT1P2fGkmC2wa9kTidQ/edit" },
+    { label: "Fourth year", semesters: "Semesters 7–8", href: "https://docs.google.com/document/d/1lq8PENGQ-McGcYWobNcfp8zid4infCaPT21TwEfU9ZU/edit" },
+  ],
 };
-
-export const plannedRoadmapSections: readonly PlannedRoadmapSection[] = [
-  {
-    id: "academic",
-    label: "Academic resources",
-    covers: "Previous years' question papers / Textbooks",
-    blurb: "Collected in one place for ECE courses.",
-  },
-];

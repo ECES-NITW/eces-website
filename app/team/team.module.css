@@ -39,8 +39,10 @@
   z-index: 10;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-block: 1px solid var(--line);
-  background: var(--ink-soft);
+  border: 1px solid var(--line);
+  background: #071429;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .jumpNav a {
@@ -309,8 +311,14 @@
 
   .intro {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
+
+  .intro h1 { font-size: clamp(2.75rem, 12vw, 4.25rem); }
+  .featured .member { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
+  .contacts { flex-wrap: wrap; gap: 5px; }
+  .contacts > * { width: 36px; height: 36px; }
 
   .intro p {
     max-width: 36ch;
@@ -356,20 +364,4 @@
   .portrait::after {
     transition: none;
   }
-}
-
-.pillBar {
-  position: sticky;
-  top: 12px;
-  z-index: 10;
-  display: flex;
-  justify-content: center;
-  width: fit-content;
-  max-width: calc(100% - 24px);
-  margin: 0 auto;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(3, 8, 18, .82);
-  backdrop-filter: blur(10px);
 }
