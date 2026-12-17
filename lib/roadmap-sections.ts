@@ -14,11 +14,5 @@ export type PlannedRoadmapSection = {
   blurb: string;
 };
 
-export const plannedRoadmapSections: readonly PlannedRoadmapSection[] = [
-  {
-    id: "academic",
-    label: "Academic resources",
-    covers: "Previous years' question papers / Textbooks",
-    blurb: "Collected in one place for ECE courses.",
-  },
-];
+// Academic resources was planned here; it is now the "academic" track in lib/roadmaps.ts.
+export const plannedRoadmapSections: readonly PlannedRoadmapSection[] = [];

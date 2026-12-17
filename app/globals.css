@@ -136,3 +136,6 @@ h1,h2,h3 { font-family: "Barlow Condensed", sans-serif; }
 .footer-wordmark-row .footer-links { display: flex; align-items: center; gap: 18px; }
 .footer-wordmark-row .footer-links a { display: inline-flex; align-items: center; gap: 9px; color: #c7eafb; font-size: 12px; text-transform: uppercase; }
 .footer-wordmark-row .footer-links a:hover { color: var(--cyan); }
+
+/* Roadmaps: links for a whole track (e.g. the Academic folder), between the blurb and the first topic. */
+.roadmap-track-links { margin-bottom: 30px; }

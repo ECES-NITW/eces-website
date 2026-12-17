@@ -1,10 +1,17 @@
-export type ResourceType = "course" | "docs" | "practice" | "video";
+export type ResourceType = "course" | "docs" | "folder" | "practice" | "video";
 
 export type Resource = { label: string; url: string; type: ResourceType };
 
 export type Topic = { title: string; description: string; resources: Resource[] };
 
-export type Track = { id: "software" | "hardware"; label: string; blurb: string; topics: Topic[] };
+export type Track = {
+  id: "software" | "hardware" | "academic";
+  label: string;
+  blurb: string;
+  /** Optional links for the whole track, shown under the blurb. */
+  links?: Resource[];
+  topics: Topic[];
+};
 
 const drive = (id: string) => `https://drive.google.com/open?id=${id}`;
 
@@ -216,6 +223,48 @@ export const roadmapTracks: Track[] = [
           { label: "Module 3", url: drive("16zgg0oXAeDqgIV28ilsolVrzI58sJUb6"), type: "docs" },
           { label: "Module 6", url: drive("1oDH4KtyKato23wMAOFyCqJRwriqAfbNey_py9bp4fVM"), type: "docs" },
           { label: "Module 7", url: drive("1elZStzMWAgGGKTdf2yX9R3BsD1QxksFiHRonJGIEXCs"), type: "docs" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "academic",
+    label: "Academic",
+    blurb: "Notes, lab material and previous years' question papers for ECE courses, collected from seniors' drives and arranged by year and semester.",
+    // Folder in the society's college Google Drive, shared with NIT Warangal accounts only (students
+    // must be signed in with their college email): one Google Doc per year, each listing course
+    // folders and question papers semester by semester. Update the docs in Drive; the links here
+    // stay the same.
+    links: [
+      { label: "ECE Resources: all years", url: drive("1TT8zB3TPDVzzNysJzbXLHmvLuUOzbA4S"), type: "folder" },
+    ],
+    topics: [
+      {
+        title: "1st Year",
+        description: "Semesters 1 and 2: maths, physics, chemistry, biology, programming in C++, data structures, EDC, ECAD and ECM, with end exam papers from past batches and the UG regulations.",
+        resources: [
+          { label: "1st Year: Sem 1 & 2", url: drive("1hvl23HU9X2BcEZMcywyRkDAPj1PaImuY_gGek6O9ba8"), type: "docs" },
+        ],
+      },
+      {
+        title: "2nd Year",
+        description: "Semesters 3 and 4: electronic circuits, signals and systems, digital circuit and system design, networks and transmission lines, probability, EM fields and waves, linear ICs and CMOS VLSI, with lab material and mid and end exam papers.",
+        resources: [
+          { label: "2nd Year: Sem 3 & 4", url: drive("1O14Z3nhtKstcUhS4RolxhTJcncr5l4DOrOcB8oL-DqI"), type: "docs" },
+        ],
+      },
+      {
+        title: "3rd Year",
+        description: "Semesters 5 and 6: data networks, analog communications, DSP, microcontrollers, CMOS VLSI, electronic instrumentation and RF ICs, with lab material, timetables and past papers.",
+        resources: [
+          { label: "3rd Year: Sem 5 & 6", url: drive("1UGK36E_kwJzBELr1sy-_QEYaPDPjMrbZ3P1HeDLyE4k"), type: "docs" },
+        ],
+      },
+      {
+        title: "4th Year",
+        description: "Semesters 7 and 8: cellular and mobile communications, computer vision, machine learning, FPGA design and radar engineering, with mid and end exam papers.",
+        resources: [
+          { label: "4th Year: Sem 7 & 8", url: drive("1wcVEKQxfl6BJlkpCt6nTPqFrFG18qZkz8c457X10iL0"), type: "docs" },
         ],
       },
     ],
