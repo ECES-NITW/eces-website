@@ -53,7 +53,7 @@ export function RoadmapView({ track }: { track?: Track }) {
     </section> : <section id={academicResources.id} className="academic-resources" aria-labelledby="academic-resources-title">
       <div className="section-topline">
         <h2 id="academic-resources-title">{academicResources.label}</h2>
-        <p>{academicResources.description} Sign in with college email account to open the year indexes.</p>
+        <p>{academicResources.description} Sign in with your college email account to open these links.</p>
       </div>
       <ul className="roadmap-resources academic-resource-years">
         {academicResources.years.map(year => (
@@ -68,6 +68,15 @@ export function RoadmapView({ track }: { track?: Track }) {
             </a>
           </li>
         ))}
+      </ul>
+      <ul className="roadmap-resources academic-resource-folder">
+        <li>
+          <a href={academicResources.folder.href} target="_blank" rel="noopener noreferrer">
+            <small>folder</small>{academicResources.folder.label}
+            <span className="sr-only"> (opens in a new tab)</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </li>
       </ul>
     </section>}
   </main>;
