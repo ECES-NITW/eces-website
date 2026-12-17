@@ -78,19 +78,6 @@
     "date": "2026-10-26"
   },
   {
-    "src": "photos/freshers-2026-07.jpg",
-    "th": "thumbs/freshers-2026-07.jpg",
-    "w": 2000,
-    "h": 1125,
-    "title": "Three performers join hands on stage",
-    "sub": "",
-    "tags": [
-      "performance"
-    ],
-    "event": "Freshers 2026",
-    "date": "2026-10-26"
-  },
-  {
     "src": "photos/freshers-2026-08.jpg",
     "th": "thumbs/freshers-2026-08.jpg",
     "w": 2000,
@@ -1103,5 +1090,122 @@
     ],
     "event": "Entire Society",
     "date": ""
+  },
+  {
+    "src": "photos/orientation-2026-01.jpg",
+    "th": "thumbs/orientation-2026-01.jpg",
+    "w": 2000,
+    "h": 1125,
+    "title": "Students and guests seated in the ECE seminar hall",
+    "sub": "",
+    "tags": [
+      "group-photo"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
+  },
+  {
+    "src": "photos/orientation-2026-02.jpg",
+    "th": "thumbs/orientation-2026-02.jpg",
+    "w": 2000,
+    "h": 1125,
+    "title": "Orientation presentation in the seminar hall",
+    "sub": "",
+    "tags": [
+      "talk"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
+  },
+  {
+    "src": "photos/orientation-2026-03.jpg",
+    "th": "thumbs/orientation-2026-03.jpg",
+    "w": 2000,
+    "h": 1125,
+    "title": "Students look at equipment during a laboratory tour",
+    "sub": "",
+    "tags": [
+      "workshop"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
+  },
+  {
+    "src": "photos/orientation-2026-04.jpg",
+    "th": "thumbs/orientation-2026-04.jpg",
+    "w": 923,
+    "h": 2000,
+    "title": "Students gather outdoors during Orientation",
+    "sub": "",
+    "tags": [
+      "group-photo"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
+  },
+  {
+    "src": "photos/orientation-2026-05.jpg",
+    "th": "thumbs/orientation-2026-05.jpg",
+    "w": 1125,
+    "h": 2000,
+    "title": "Students examine electronics on a laboratory bench",
+    "sub": "",
+    "tags": [
+      "workshop"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
+  },
+  {
+    "src": "photos/orientation-2026-06.jpg",
+    "th": "thumbs/orientation-2026-06.jpg",
+    "w": 923,
+    "h": 2000,
+    "title": "A society member explains laboratory equipment",
+    "sub": "",
+    "tags": [
+      "workshop"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
+  },
+  {
+    "src": "photos/orientation-2026-07.jpg",
+    "th": "thumbs/orientation-2026-07.jpg",
+    "w": 2000,
+    "h": 1125,
+    "title": "A group of students watches a laboratory demonstration",
+    "sub": "",
+    "tags": [
+      "workshop"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
+  },
+  {
+    "src": "photos/orientation-2026-08.jpg",
+    "th": "thumbs/orientation-2026-08.jpg",
+    "w": 2000,
+    "h": 1125,
+    "title": "Students tour an ECE laboratory",
+    "sub": "",
+    "tags": [
+      "workshop"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
+  },
+  {
+    "src": "photos/orientation-2026-09.jpg",
+    "th": "thumbs/orientation-2026-09.jpg",
+    "w": 2000,
+    "h": 1125,
+    "title": "Students gather around the laboratory benches",
+    "sub": "",
+    "tags": [
+      "workshop"
+    ],
+    "event": "Orientation 2026",
+    "date": "2026-08-22"
   }
 ]

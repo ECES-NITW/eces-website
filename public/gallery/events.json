@@ -40,5 +40,11 @@
     "date": "",
     "about": "Group portraits of ECE Society members.",
     "type": "Group portraits"
+  },
+  {
+    "name": "Orientation 2026",
+    "date": "2026-08-22",
+    "about": "Orientation presentations, laboratory demonstrations and a tour of the ECE Department.",
+    "type": "Orientation"
   }
 ]

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Camera, Radio } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Radio } from "lucide-react";
 import { AboutSection } from "@/components/about-section";
 import DecryptedText from "@/components/react-bits/decrypted-text";
 import SpotlightCard from "@/components/react-bits/spotlight-card";
@@ -8,9 +8,10 @@ import { academicResources } from "@/lib/roadmap-sections";
 import { getRecruitmentSettings } from "@/lib/recruitment";
 import { isRecruitmentOpen } from "@/lib/recruitment-format";
 import { roadmapTracks } from "@/lib/roadmaps";
-import { getSection, siteSections, type SiteSectionId } from "@/lib/site-sections";
-import { teamGroups } from "@/lib/team";
+import { getSection, type SiteSectionId } from "@/lib/site-sections";
 import styles from "./home.module.css";
+import { GalleryPreview } from "./gallery-preview";
+import galleryPhotos from "@/public/gallery/photos.json";
 
 // Recruitment settings are edited from /admin, so read them on every request.
 export const dynamic = "force-dynamic";
@@ -19,7 +20,8 @@ export const dynamic = "force-dynamic";
 // Links are plain <a> tags: next/link client navigation is broken with vinext 1.0.0-beta.5.
 
 function sectionNumber(id: SiteSectionId): string {
-  return String(siteSections.findIndex(section => section.id === id)).padStart(2, "0");
+  const homepageOrder: SiteSectionId[] = ["projects", "explore", "gallery", "team", "roadmaps", "about"];
+  return String(homepageOrder.filter(section => !getSection(section).hidden).indexOf(id) + 1).padStart(2, "0");
 }
 
 function Kicker({ id }: { id: SiteSectionId }) {
@@ -81,23 +83,14 @@ function CircuitTraces() {
   );
 }
 
-function PhotoFrames() {
-  return (
-    <div className={styles.frames} aria-hidden="true">
-      <span /><span /><span><Camera size={22} strokeWidth={1.3} /></span>
-    </div>
-  );
-}
+const exploreTopics = ["Semiconductors & VLSI", "AI, robotics & embedded systems", "Communications, photonics & quantum"];
 
-const exploreTopics = ["Semiconductors", "Connected systems", "Intelligent hardware"];
-
-// Senior roles shown on the Team card: the General Secretary and the first Additional Secretaries.
-const seniorMembers = teamGroups
-  .filter(group => group.id === "general-secretary" || group.id === "additional-secretaries")
-  .flatMap(group => group.members.map(member => ({ ...member, role: group.title })))
-  .filter(member => member.portrait)
-  .slice(0, 5);
-const memberCount = teamGroups.reduce((total, group) => total + group.members.length, 0);
+// Pick a distinct event per slide; the shared manifest guarantees that deleted gallery photos
+// are never previewed on the homepage.
+const galleryPreview = ["Technozion 2026", "Freshers 2026", "Inaugural 2026", "Orientation 2026", "KYB"]
+  .flatMap(event => galleryPhotos.filter(photo => photo.event === event).slice(0, 1));
+const societyPortrait = galleryPhotos.find(photo => photo.src === "photos/entire-society-06.jpg")
+  ?? galleryPhotos.find(photo => photo.event === "Entire Society");
 
 const roadmapRows = [
   ...roadmapTracks.map((track, index) => ({
@@ -106,7 +99,7 @@ const roadmapRows = [
     label: track.label,
     covers: track.topics.map(topic => topic.title).join(" / "),
     blurb: track.blurb,
-    href: "/roadmaps",
+    href: `/roadmaps/${track.id}`,
   })),
   {
     id: academicResources.id,
@@ -161,22 +154,16 @@ export default async function Home() {
         </Reveal>
         <Reveal>
           <GlimpseCard id="gallery" headline="Moments from the society." cta="Open the gallery" className={styles.gallery}>
-            <PhotoFrames />
+            <GalleryPreview photos={galleryPreview} />
           </GlimpseCard>
         </Reveal>
         <Reveal className={styles.wide} delay={0.08}>
           <GlimpseCard id="team" headline="The people behind ECES." cta="Meet the team" className={styles.team}>
-            <div className={styles.portraits}>
-              <ul>
-                {seniorMembers.map(member => (
-                  <li key={member.email} title={`${member.name}, ${member.role}`}>
-                    {/* The site ships these portraits as resized WebP files, as on the Team page. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/team/${member.portrait}.webp`} alt="" width={160} height={160} loading="lazy" decoding="async" />
-                  </li>
-                ))}
-              </ul>
-              <p><strong>{memberCount}</strong> students across {teamGroups.length} roles</p>
+            <div className={styles.teamPortrait}>
+              {societyPortrait && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/gallery/${societyPortrait.src}`} alt={societyPortrait.title} width={societyPortrait.w} height={societyPortrait.h} loading="lazy" decoding="async" />
+              )}
             </div>
           </GlimpseCard>
         </Reveal>
@@ -197,7 +184,7 @@ export default async function Home() {
             </a>
           ))}
         </div>
-        <a className="home-event-cta" href="/roadmaps">Open the roadmaps <ArrowUpRight size={18} /></a>
+        <a className="home-event-cta" href={getSection("roadmaps").href}>Open the roadmaps <ArrowUpRight size={18} /></a>
       </Reveal>
     </section>
 

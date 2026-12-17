@@ -38,27 +38,22 @@
 .topics li { border-top: 1px solid rgba(132, 194, 248, .16); padding: 11px 0; color: #d5e8f5; font: 500 19px/1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: .02em; }
 .topics li:last-child { border-bottom: 1px solid rgba(132, 194, 248, .16); }
 
-/* Gallery: stacked photo frames. */
-.frames { position: relative; height: 150px; margin: 26px 0 24px; }
-.frames span { position: absolute; left: 50%; top: 50%; width: 150px; height: 108px; border: 1px solid rgba(157, 222, 255, .4); background: linear-gradient(160deg, rgba(37, 88, 150, .55), rgba(6, 20, 44, .9)); box-shadow: 0 16px 30px rgba(0, 0, 0, .35); }
-.frames span:nth-child(1) { transform: translate(-50%, -50%) translate(-58px, 6px) rotate(-9deg); opacity: .55; }
-.frames span:nth-child(2) { transform: translate(-50%, -50%) translate(50px, 2px) rotate(7deg); opacity: .75; }
-.frames span:nth-child(3) { transform: translate(-50%, -50%) rotate(-1deg); display: grid; place-items: center; color: #a7e6ff; background: linear-gradient(160deg, rgba(56, 120, 190, .55), rgba(8, 26, 54, .95)); border-color: rgba(167, 230, 255, .7); }
-.frames span:nth-child(3)::after { content: ""; position: absolute; inset: 8px 8px 22px; border: 1px solid rgba(167, 230, 255, .2); }
-.gallery:hover .frames span:nth-child(1) { transform: translate(-50%, -50%) translate(-72px, 8px) rotate(-12deg); }
-.gallery:hover .frames span:nth-child(2) { transform: translate(-50%, -50%) translate(64px, 2px) rotate(10deg); }
-.frames span { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+/* Gallery: real event photos with a pauseable preview. */
+.galleryPreview { position: relative; aspect-ratio: 2.25; margin: 25px 0 24px; overflow: hidden; background: #071429; border: 1px solid var(--line); }
+.gallerySlide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .55s ease; }
+.gallerySlide[data-active="true"] { opacity: 1; }
+.gallerySlide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallerySlide figcaption { position: absolute; inset: auto 0 0; padding: 20px 56px 10px 12px; background: linear-gradient(transparent, #030812e8); color: var(--ice); font-size: 13px; font-weight: 600; }
+.galleryToggle { position: absolute; bottom: 7px; right: 7px; z-index: 4; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #9ddaff80; background: #071429d9; color: var(--ice); border-radius: 4px; cursor: pointer; }
+.galleryToggle:hover { background: #19446c; }
+@media (prefers-reduced-motion: reduce) { .gallerySlide { transition: none; } }
 
-/* Team: senior-role portraits from lib/team.ts. */
-.portraits { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 26px; margin: 30px 0 28px; position: relative; z-index: 2; }
-.portraits ul { display: flex; list-style: none; margin: 0; padding: 0; }
-.portraits li { width: 84px; height: 84px; border: 2px solid #061631; background: #0b203b; overflow: hidden; transition: transform .3s; }
-.portraits li + li { margin-left: -14px; }
-.portraits img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.85); }
-.team:hover .portraits li { transform: translateY(-3px); }
-.team:hover .portraits li:nth-child(even) { transform: translateY(3px); }
-.portraits p { color: #bed4e6; font-size: 13px; margin: 0; }
-.portraits strong { display: block; color: var(--ice); font: 600 34px/1 "Barlow Condensed", sans-serif; }
+/* Team: a group portrait rather than an incomplete set of senior portraits. */
+.team { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 18px 36px; align-items: start; min-height: 0; }
+.team .cardTop { grid-column: 1; grid-row: 1; }
+.team .cardText { grid-column: 1; grid-row: 2; align-self: center; margin: 0; max-width: none; }
+.teamPortrait { grid-column: 2; grid-row: 1 / 3; align-self: center; position: relative; min-width: 0; }
+.teamPortrait img { display: block; height: auto; width: 100%; border: 1px solid var(--line); }
 
 /* Roadmaps: thin-ruled track rows. */
 .roadmaps { width: min(1220px, calc(100% - 68px)); margin: auto; padding: 40px 0 130px; }
@@ -81,7 +76,7 @@
 @media (max-width: 900px) {
   .society, .roadmaps, .aboutInner { width: calc(100% - 40px); }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card { min-height: 340px; }
+  .card:not(.team) { min-height: 340px; }
   .trackRow { grid-template-columns: 90px 230px 1fr 25px; }
   .aboutInner { grid-template-columns: 1fr; align-items: start; }
 }
@@ -95,7 +90,10 @@
   .card { min-height: 0; padding: 24px 22px 26px; }
   .circuit { width: 100%; height: 150px; }
   .projects .cardText { margin-top: 120px; }
-  .portraits li { width: 64px; height: 64px; }
+  .team { display: flex; gap: 20px; }
+  .teamPortrait { width: 100%; }
+  .team .cardText { align-self: stretch; }
+  .galleryPreview { aspect-ratio: 1.8; }
   .trackRow { grid-template-columns: 1fr 25px; gap: 6px 12px; min-height: 0; padding-block: 20px; }
   .trackRow > span:first-child { grid-column: 1; font-size: 10px; }
   .trackRow h3 { grid-column: 1; font-size: 31px; }

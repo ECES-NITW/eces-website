@@ -7,7 +7,7 @@ import { resolveTag } from "./tags";
 
 export const metadata: Metadata = {
   title: "Explore | ECE Society NIT Warangal",
-  description: "Latest developments and explainers in electronics and communication.",
+  description: "Latest research, industry developments and explainers in electronics, communications, AI and quantum technology.",
 };
 
 type Props = { searchParams: Promise<{ tag?: string }> }; // Next 15+
@@ -29,7 +29,7 @@ async function Articles({ slug }: { slug: string }) {
     <>
       {failedSources.length > 0 ? (
         <p className="mb-6 text-center text-xs text-[#b7cce0]/80">
-          Showing partial results — {failedSources.join(" and ")} temporarily unavailable.
+          Some live sources are temporarily unavailable. Showing available articles and selected recent reads.
         </p>
       ) : null}
       <ArticleGrid articles={articles} />
@@ -72,7 +72,7 @@ export default async function ExplorePage({ searchParams }: Props) {
           Explore
         </h1>
         <p style={{ fontSize: 15, color: "#b7cce0", lineHeight: 1.55, margin: 0, maxWidth: 480 }}>
-          Latest in tech and electronics.{" "}
+          Latest research and industry developments across electronics, communications, AI, robotics and quantum technology.{" "}
           <span style={{ color: "#90e2ff" }}>Tap a card to flip it.</span>
         </p>
       </header>
