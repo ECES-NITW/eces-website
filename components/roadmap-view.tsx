@@ -53,7 +53,7 @@ export function RoadmapView({ track }: { track?: Track }) {
     </section> : <section id={academicResources.id} className="academic-resources" aria-labelledby="academic-resources-title">
       <div className="section-topline">
         <h2 id="academic-resources-title">{academicResources.label}</h2>
-        <p>{academicResources.description} Sign in with a Google account that has access to open the year indexes.</p>
+        <p>{academicResources.description} Sign in with college email account to open the year indexes.</p>
       </div>
       <ul className="roadmap-resources academic-resource-years">
         {academicResources.years.map(year => (
