@@ -268,7 +268,7 @@ export async function getArticles(tag: ExploreTag): Promise<ArticlesResult> {
   const seenTitles = new Set<string>();
   const dedupeKey = (url: string) => {
     const parsed = new URL(url);
-    return `${parsed.hostname.replace(/^www\./, "")}${parsed.pathname.replace(/\/$/, "")}`;
+    return `${parsed.host.replace(/^www\./, "")}${parsed.pathname.replace(/\/$/, "")}${parsed.search}`;
   };
   // The unfiltered feed still prioritizes technical ECE/AI topics instead of general campus news.
   const relevant = (item: ParsedItem) => tag.slug === "all"
